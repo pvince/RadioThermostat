@@ -1,0 +1,19 @@
+extends:
+  - recommended
+
+rules:
+  # The device's own URI space is snake_case and singular. These two rules are not
+  # part of `recommended`, but are switched off explicitly so a future change to
+  # `extends` cannot silently reject /tstat/air_baffle, /tstat/save_energy and /tstat.
+  paths-kebab-case: "off"
+  path-segment-plural: "off"
+
+  # Tag order carries meaning here: Thermostat -> System -> Cloud.
+  tags-alphabetical: "off"
+
+  # Every operation returns 200 {"success": 0} or 404. There is no 4xx JSON contract.
+  operation-4xx-response: "off"
+
+  # This document describes a vendor PDF that carries restrictive terms of use.
+  # Declaring a licence for the API itself would misrepresent it.
+  info-license: "off"
