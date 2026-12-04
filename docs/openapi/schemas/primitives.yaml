@@ -67,6 +67,9 @@ Tmode:
   description: |
     Operating mode: 0 = OFF, 1 = HEAT, 2 = COOL, 3 = AUTO.
 
+    A value of `-1` means the device failed to read the mode. Treat it as a failure, not as a
+    mode. `-1` is not a member of the enum.
+
     Value 3 (AUTO) is unavailable on CT-30-based hardware.
   x-sentinel: -1
 
@@ -79,6 +82,9 @@ Fmode:
   description: |
     Fan mode: 0 = AUTO, 1 = AUTO/CIRCULATE, 2 = ON.
 
+    A value of `-1` means the device failed to read the mode. Treat it as a failure, not as a
+    mode. `-1` is not a member of the enum.
+
     Value 1 (AUTO/CIRCULATE) is unavailable on CT-30-based hardware.
   x-sentinel: -1
 
@@ -87,7 +93,11 @@ EnabledFlag:
   enum:
     - 0
     - 1
-  description: 0 = disabled, 1 = enabled.
+  description: |
+    0 = disabled, 1 = enabled.
+
+    A value of `-1` means the device failed to read the flag. Treat it as a failure, not as
+    "disabled". `-1` is not a member of the enum.
   x-sentinel: -1
 
 HttpdHandlers:
