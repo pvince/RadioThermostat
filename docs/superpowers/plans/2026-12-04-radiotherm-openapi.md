@@ -244,14 +244,24 @@ Success:
   description: |
     Returned by every successful POST.
 
-    Firmware 1.04.64 and earlier returns the bare string `"Tstat Command Processed"` on success
-    instead of this object, and reports `{"success": 0}` even when the request contained invalid
-    fields. Firmware 1.04.82 and later reports the count of fields actually processed in `success`.
+    Firmware **prior to 1.04** returns the bare string `"Tstat Command Processed"` on success instead
+    of this object.
+
+    Firmware **1.04.64 and earlier** reports `{"success": 0}` even when the request contained invalid
+    fields, and reports success when only some of several fields were valid.
+
+    Firmware **1.04.82 and later** may report the count of fields actually processed, so `success`
+    is not guaranteed to be 0. PDF section 2.7.2 states that a future release will return
+    `{"success": n}` where n is the number of valid fields processed.
   properties:
     success:
       type: integer
-      const: 0
-      description: Always 0. See the schema description for firmware caveats.
+      minimum: 0
+      description: |
+        Always 0 on current firmware. Future firmware reports the number of valid fields processed,
+        so do not treat this as a fixed sentinel ? only as "the request succeeded".
+      examples:
+        - 0
   required:
     - success
 
@@ -260,11 +270,15 @@ ErrorResponse:
   description: |
     Returned when the POST body is missing a required field or is otherwise unusable. The most
     likely cause is an absent field in the request body.
+
+    PDF section 1.2 warns that error codes are likely to be added and refined, so treat the value as
+    an opaque negative code rather than testing for exactly -1.
   properties:
     error:
       type: integer
-      const: -1
-      description: Always -1.
+      description: Negative error code. -1 is the only one documented so far.
+      examples:
+        - -1
   required:
     - error
 
@@ -279,7 +293,9 @@ InvalidApiResponse:
   properties:
     error_msg:
       type: string
-      const: Invalid HTTP API
+      description: Human-readable message. Currently always `Invalid HTTP API`.
+      examples:
+        - Invalid HTTP API
   required:
     - error_msg
 
@@ -296,10 +312,19 @@ NotFound:
     application/json:
       schema:
         $ref: "#/InvalidApiResponse"
+      examples:
+        json:
+          summary: JSON error body
+          value:
+            error_msg: Invalid HTTP API
     text/html:
       schema:
         type: string
         description: An HTML page redirecting to the device's home page.
+      examples:
+        html:
+          summary: HTML redirect page
+          value: '<html><head><meta http-equiv="refresh" content="0;url=/"></head></html>'
 ```
 
 - [ ] **Step 2: Create `schemas/primitives.yaml`**
@@ -406,8 +431,10 @@ HttpdHandlers:
     `{"/tstat": [1, 1], "/sys/services": [1, 0]}`.
   additionalProperties:
     type: array
+    description: |
+      Exactly two integers. The tuple is closed by `items: false`, which forbids a third element ?
+      `prefixItems` alone would allow one.
     minItems: 2
-    maxItems: 2
     prefixItems:
       - type: integer
         enum:
