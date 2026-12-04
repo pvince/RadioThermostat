@@ -142,3 +142,21 @@ paths:
     $ref: "./paths/tstat.yaml#/~1tstat~1heat"
   /tstat/cool:
     $ref: "./paths/tstat.yaml#/~1tstat~1cool"
+  /tstat/stage_delay:
+    $ref: "./paths/tstat.yaml#/~1tstat~1stage_delay"
+  /tstat/fan_ctime:
+    $ref: "./paths/tstat.yaml#/~1tstat~1fan_ctime"
+  /tstat/humidity:
+    $ref: "./paths/tstat.yaml#/~1tstat~1humidity"
+  /tstat/thumidity:
+    $ref: "./paths/tstat.yaml#/~1tstat~1thumidity"
+  /tstat/humidifier:
+    $ref: "./paths/tstat.yaml#/~1tstat~1humidifier"
+  /tstat/dehumidifier:
+    $ref: "./paths/tstat.yaml#/~1tstat~1dehumidifier"
+  /tstat/ext_dehumidifier:
+    $ref: "./paths/tstat.yaml#/~1tstat~1ext_dehumidifier"
+  /tstat/time/format:
+    $ref: "./paths/tstat.yaml#/~1tstat~1time~1format"
+  /tstat/air_baffle:
+    $ref: "./paths/tstat.yaml#/~1tstat~1air_baffle"

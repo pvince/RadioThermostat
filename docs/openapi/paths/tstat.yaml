@@ -525,3 +525,379 @@
         $ref: "../schemas/responses.yaml#/NotFound"
     x-device-models:
       - CT80RevB
+
+/tstat/stage_delay:
+  get:
+    operationId: getStageDelay
+    summary: Get HVAC stage delay
+    description: Reports the delay between HVAC stages.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current delay.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/StageDelay"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+  post:
+    operationId: setStageDelay
+    summary: Set HVAC stage delay
+    description: Sets the delay between HVAC stages, 0 to 60 minutes.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/StageDelay"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+
+/tstat/fan_ctime:
+  get:
+    operationId: getFanCirculationTime
+    summary: Get fan circulation time
+    description: Reports how long the fan runs per circulation cycle.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current fan circulation time.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/FanCirculationTime"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+  post:
+    operationId: setFanCirculationTime
+    summary: Set fan circulation time
+    description: Sets the fan circulation time, 1 to 9 minutes.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/FanCirculationTime"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+
+/tstat/humidity:
+  get:
+    operationId: getHumidity
+    summary: Get current humidity
+    description: Reports the current measured relative humidity.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current relative humidity.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/HumidityState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevA
+      - CT80RevB
+
+/tstat/thumidity:
+  get:
+    operationId: getHumidifierSetpoint
+    summary: Get humidifier setpoint
+    description: Reports the humidifier target relative humidity.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current humidifier setpoint.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/HumidifierSetpoint"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevA
+      - CT80RevB
+  post:
+    operationId: setHumidifierSetpoint
+    summary: Set humidifier setpoint
+    description: Sets the humidifier target relative humidity, 0 to 100 percent.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/HumidifierSetpoint"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevA
+      - CT80RevB
+
+/tstat/humidifier:
+  get:
+    operationId: getHumidifier
+    summary: Get humidifier mode
+    description: Reports how the humidifier runs.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current humidifier mode.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/Humidifier"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevA
+      - CT80RevB
+  post:
+    operationId: setHumidifier
+    summary: Set humidifier mode
+    description: Sets how the humidifier runs.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/Humidifier"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevA
+      - CT80RevB
+
+/tstat/dehumidifier:
+  get:
+    operationId: getDehumidifier
+    summary: Get dehumidifier configuration
+    description: Reports the built-in dehumidifier mode and setpoint.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current dehumidifier configuration.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/Dehumidifier"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+  post:
+    operationId: setDehumidifier
+    summary: Set dehumidifier configuration
+    description: Sets the built-in dehumidifier mode and setpoint.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/Dehumidifier"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+
+/tstat/ext_dehumidifier:
+  get:
+    operationId: getExtDehumidifier
+    summary: Get external dehumidifier configuration
+    description: Reports the external dehumidifier mode and setpoint.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current external dehumidifier configuration.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/ExtDehumidifier"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+  post:
+    operationId: setExtDehumidifier
+    summary: Set external dehumidifier configuration
+    description: Sets the external dehumidifier mode and setpoint.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/ExtDehumidifier"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+
+/tstat/time/format:
+  get:
+    operationId: getTimeFormat
+    summary: Get clock display format
+    description: Reports the clock display format.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current clock display format.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/TimeFormat"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+  post:
+    operationId: setTimeFormat
+    summary: Set clock display format
+    description: Sets the clock display format to 12-hour or 24-hour.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/TimeFormat"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+
+/tstat/air_baffle:
+  get:
+    operationId: getAirBaffle
+    summary: Get external air baffle mode
+    description: Reports the external air baffle position.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current air baffle mode.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/AirBaffleState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
+  post:
+    operationId: setAirBaffle
+    summary: Set external air baffle mode
+    description: Sets the external air baffle position.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/AirBaffle"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB

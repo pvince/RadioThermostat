@@ -479,3 +479,164 @@ TempDifferential:
   required:
     - temp_diff
   x-pdf-section: "2.2.13 / Table 14"
+
+StageDelay:
+  type: object
+  description: Delay between HVAC stages.
+  properties:
+    stage_delay:
+      type: integer
+      minimum: 0
+      maximum: 60
+      description: Stage-to-stage delay in minutes, 0 to 60.
+  required:
+    - stage_delay
+  x-pdf-section: "2.2.14 / Table 15"
+
+FanCirculationTime:
+  type: object
+  description: How long the fan runs per circulation cycle.
+  properties:
+    fan_ctime:
+      type: integer
+      minimum: 1
+      maximum: 9
+      description: Fan circulation time in minutes, 1 to 9.
+  required:
+    - fan_ctime
+  x-pdf-section: "2.2.15 / Table 16"
+
+HumidityState:
+  type: object
+  description: |
+    Current measured relative humidity. PDF Table 17.
+
+    Read-only. To set a humidifier target, use `/tstat/thumidity`.
+  properties:
+    humidity:
+      type: number
+      minimum: 0
+      maximum: 100
+      description: Relative humidity as a percentage, 0 to 100.
+  required:
+    - humidity
+  x-pdf-section: "2.2.16 / Table 17"
+
+HumidifierSetpoint:
+  type: object
+  description: Humidifier target relative humidity.
+  properties:
+    thumidity:
+      type: number
+      minimum: 0
+      maximum: 100
+      description: Target relative humidity as a percentage, 0 to 100.
+  required:
+    - thumidity
+  x-pdf-section: "2.2.17 / Table 18"
+
+Humidifier:
+  type: object
+  description: How the humidifier runs.
+  properties:
+    humidifier_mode:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+      description: 0 = off, 1 = run only with heat, 2 = run any time (runs the fan).
+  required:
+    - humidifier_mode
+  x-pdf-section: "2.2.18 / Table 19"
+
+Dehumidifier:
+  type: object
+  description: Built-in dehumidifier behaviour. PDF Table 20.
+  properties:
+    mode:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+      description: 0 = off, 1 = on with fan, 2 = on without fan.
+    setpoint:
+      type: integer
+      minimum: 20
+      maximum: 90
+      description: Target relative humidity as a percentage, 20 to 90.
+  x-pdf-section: "2.2.19 / Table 20"
+
+ExtDehumidifier:
+  type: object
+  description: |
+    External dehumidifier behaviour. PDF Table 21.
+
+    A separate resource from `Dehumidifier` with its own state; only the meaning of `mode` differs.
+  properties:
+    mode:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+      description: 0 = off, 1 = humidistat with thermostat, 2 = always with AC.
+    setpoint:
+      type: integer
+      minimum: 20
+      maximum: 90
+      description: Target relative humidity as a percentage, 20 to 90.
+  x-pdf-section: "2.2.20 / Table 21"
+
+TimeFormat:
+  type: object
+  description: Clock display format.
+  properties:
+    format:
+      type: integer
+      enum:
+        - 1
+        - 2
+      description: 1 = 12-hour (AM/PM), 2 = 24-hour.
+  required:
+    - format
+  x-pdf-section: "2.2.21 / Table 22"
+
+AirBaffle:
+  type: object
+  description: External air baffle position.
+  properties:
+    baffle_mode:
+      type: integer
+      enum:
+        - 0
+        - 1
+      description: |
+        0 = baffle closed, 1 = opened temporarily.
+
+        PDF Table 23 also defines 2 (opened permanently), but that value is set by the radio bus
+        only and this schema is used for both reading and writing, so the writable set is what is
+        modelled here. See `AirBaffleState` for the readable form.
+  required:
+    - baffle_mode
+  x-pdf-section: "2.2.22 / Table 23"
+
+AirBaffleState:
+  type: object
+  description: |
+    External air baffle position, as read. PDF Table 23.
+
+    Differs from `AirBaffle` only in allowing 2 (opened permanently), which the device can report
+    but which cannot be requested through this API.
+  properties:
+    baffle_mode:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+      description: 0 = baffle closed, 1 = opened temporarily, 2 = opened permanently (radio only).
+  required:
+    - baffle_mode
+  x-pdf-section: "2.2.22 / Table 23"

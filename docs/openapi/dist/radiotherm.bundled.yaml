@@ -622,6 +622,373 @@ paths:
           $ref: '#/components/responses/NotFound'
       x-device-models:
         - CT80RevB
+  /tstat/stage_delay:
+    get:
+      operationId: getStageDelay
+      summary: Get HVAC stage delay
+      description: Reports the delay between HVAC stages.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current delay.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StageDelay'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+    post:
+      operationId: setStageDelay
+      summary: Set HVAC stage delay
+      description: Sets the delay between HVAC stages, 0 to 60 minutes.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StageDelay'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+  /tstat/fan_ctime:
+    get:
+      operationId: getFanCirculationTime
+      summary: Get fan circulation time
+      description: Reports how long the fan runs per circulation cycle.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current fan circulation time.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FanCirculationTime'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+    post:
+      operationId: setFanCirculationTime
+      summary: Set fan circulation time
+      description: Sets the fan circulation time, 1 to 9 minutes.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FanCirculationTime'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+  /tstat/humidity:
+    get:
+      operationId: getHumidity
+      summary: Get current humidity
+      description: Reports the current measured relative humidity.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current relative humidity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumidityState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevA
+        - CT80RevB
+  /tstat/thumidity:
+    get:
+      operationId: getHumidifierSetpoint
+      summary: Get humidifier setpoint
+      description: Reports the humidifier target relative humidity.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current humidifier setpoint.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumidifierSetpoint'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevA
+        - CT80RevB
+    post:
+      operationId: setHumidifierSetpoint
+      summary: Set humidifier setpoint
+      description: Sets the humidifier target relative humidity, 0 to 100 percent.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HumidifierSetpoint'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevA
+        - CT80RevB
+  /tstat/humidifier:
+    get:
+      operationId: getHumidifier
+      summary: Get humidifier mode
+      description: Reports how the humidifier runs.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current humidifier mode.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Humidifier'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevA
+        - CT80RevB
+    post:
+      operationId: setHumidifier
+      summary: Set humidifier mode
+      description: Sets how the humidifier runs.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Humidifier'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevA
+        - CT80RevB
+  /tstat/dehumidifier:
+    get:
+      operationId: getDehumidifier
+      summary: Get dehumidifier configuration
+      description: Reports the built-in dehumidifier mode and setpoint.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current dehumidifier configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dehumidifier'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+    post:
+      operationId: setDehumidifier
+      summary: Set dehumidifier configuration
+      description: Sets the built-in dehumidifier mode and setpoint.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Dehumidifier'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+  /tstat/ext_dehumidifier:
+    get:
+      operationId: getExtDehumidifier
+      summary: Get external dehumidifier configuration
+      description: Reports the external dehumidifier mode and setpoint.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current external dehumidifier configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtDehumidifier'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+    post:
+      operationId: setExtDehumidifier
+      summary: Set external dehumidifier configuration
+      description: Sets the external dehumidifier mode and setpoint.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExtDehumidifier'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+  /tstat/time/format:
+    get:
+      operationId: getTimeFormat
+      summary: Get clock display format
+      description: Reports the clock display format.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current clock display format.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeFormat'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+    post:
+      operationId: setTimeFormat
+      summary: Set clock display format
+      description: Sets the clock display format to 12-hour or 24-hour.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeFormat'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+  /tstat/air_baffle:
+    get:
+      operationId: getAirBaffle
+      summary: Get external air baffle mode
+      description: Reports the external air baffle position.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current air baffle mode.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AirBaffleState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
+    post:
+      operationId: setAirBaffle
+      summary: Set external air baffle mode
+      description: Sets the external air baffle position.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AirBaffle'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-device-models:
+        - CT80RevB
 components:
   schemas:
     Temperature:
@@ -1250,6 +1617,157 @@ components:
       required:
         - temp_diff
       x-pdf-section: 2.2.13 / Table 14
+    StageDelay:
+      type: object
+      description: Delay between HVAC stages.
+      properties:
+        stage_delay:
+          type: integer
+          minimum: 0
+          maximum: 60
+          description: Stage-to-stage delay in minutes, 0 to 60.
+      required:
+        - stage_delay
+      x-pdf-section: 2.2.14 / Table 15
+    FanCirculationTime:
+      type: object
+      description: How long the fan runs per circulation cycle.
+      properties:
+        fan_ctime:
+          type: integer
+          minimum: 1
+          maximum: 9
+          description: Fan circulation time in minutes, 1 to 9.
+      required:
+        - fan_ctime
+      x-pdf-section: 2.2.15 / Table 16
+    HumidityState:
+      type: object
+      description: |
+        Current measured relative humidity. PDF Table 17.
+
+        Read-only. To set a humidifier target, use `/tstat/thumidity`.
+      properties:
+        humidity:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Relative humidity as a percentage, 0 to 100.
+      required:
+        - humidity
+      x-pdf-section: 2.2.16 / Table 17
+    HumidifierSetpoint:
+      type: object
+      description: Humidifier target relative humidity.
+      properties:
+        thumidity:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Target relative humidity as a percentage, 0 to 100.
+      required:
+        - thumidity
+      x-pdf-section: 2.2.17 / Table 18
+    Humidifier:
+      type: object
+      description: How the humidifier runs.
+      properties:
+        humidifier_mode:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+          description: 0 = off, 1 = run only with heat, 2 = run any time (runs the fan).
+      required:
+        - humidifier_mode
+      x-pdf-section: 2.2.18 / Table 19
+    Dehumidifier:
+      type: object
+      description: Built-in dehumidifier behaviour. PDF Table 20.
+      properties:
+        mode:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+          description: 0 = off, 1 = on with fan, 2 = on without fan.
+        setpoint:
+          type: integer
+          minimum: 20
+          maximum: 90
+          description: Target relative humidity as a percentage, 20 to 90.
+      x-pdf-section: 2.2.19 / Table 20
+    ExtDehumidifier:
+      type: object
+      description: |
+        External dehumidifier behaviour. PDF Table 21.
+
+        A separate resource from `Dehumidifier` with its own state; only the meaning of `mode` differs.
+      properties:
+        mode:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+          description: 0 = off, 1 = humidistat with thermostat, 2 = always with AC.
+        setpoint:
+          type: integer
+          minimum: 20
+          maximum: 90
+          description: Target relative humidity as a percentage, 20 to 90.
+      x-pdf-section: 2.2.20 / Table 21
+    TimeFormat:
+      type: object
+      description: Clock display format.
+      properties:
+        format:
+          type: integer
+          enum:
+            - 1
+            - 2
+          description: 1 = 12-hour (AM/PM), 2 = 24-hour.
+      required:
+        - format
+      x-pdf-section: 2.2.21 / Table 22
+    AirBaffleState:
+      type: object
+      description: |
+        External air baffle position, as read. PDF Table 23.
+
+        Differs from `AirBaffle` only in allowing 2 (opened permanently), which the device can report
+        but which cannot be requested through this API.
+      properties:
+        baffle_mode:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+          description: 0 = baffle closed, 1 = opened temporarily, 2 = opened permanently (radio only).
+      required:
+        - baffle_mode
+      x-pdf-section: 2.2.22 / Table 23
+    AirBaffle:
+      type: object
+      description: External air baffle position.
+      properties:
+        baffle_mode:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: |
+            0 = baffle closed, 1 = opened temporarily.
+
+            PDF Table 23 also defines 2 (opened permanently), but that value is set by the radio bus
+            only and this schema is used for both reading and writing, so the writable set is what is
+            modelled here. See `AirBaffleState` for the readable form.
+      required:
+        - baffle_mode
+      x-pdf-section: 2.2.22 / Table 23
   responses:
     NotFound:
       description: |
