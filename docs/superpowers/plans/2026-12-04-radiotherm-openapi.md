@@ -110,7 +110,7 @@ audits that all 31 are present.
 | 20 Dehumidifier | `Dehumidifier` | 7 |
 | 21 External Dehumidifier | `ExtDehumidifier` | 7 |
 | 22 Time Format | `TimeFormat` | 7 |
-| 23 Air Baffle | `AirBaffle` | 7 |
+| 23 Air Baffle | `AirBaffleState` / `AirBaffleUpdate` | 7 |
 | 24 HVAC Settings (3m50) | `HvacSettingsCt30` | 8 |
 | 25 HVAC Settings (CT80) | `HvacSettingsCt80` | 8 |
 | 26 `/sys` | `SystemInfo` | 11 |
@@ -1708,6 +1708,10 @@ Covers Tables 15, 16, 17, 18, 19, 20, 21, 22, 23.
 
 Note the asymmetry: `/tstat/humidity` is **GET only**; every other resource here is GET+POST.
 
+Table 23 defines three baffle modes but only 0 and 1 are writable — 2 is set by the radio bus. The
+write schema therefore has a narrower enum than the read schema, which is why this task introduces
+a State/Update pair rather than the single shared schema the other resources use.
+
 - [ ] **Step 1: Append these schemas to `schemas/tstat.yaml`**
 
 ```yaml
@@ -1783,7 +1787,7 @@ Humidifier:
 
 Dehumidifier:
   type: object
-  description: Built-in dehumidifier behaviour. PDF Table 20. CT80 Revision B only.
+  description: Built-in dehumidifier behaviour. PDF Table 20.
   properties:
     mode:
       type: integer
@@ -1797,15 +1801,17 @@ Dehumidifier:
       minimum: 20
       maximum: 90
       description: Target relative humidity as a percentage, 20 to 90.
+  required:
+    - mode
+    - setpoint
   x-pdf-section: "2.2.19 / Table 20"
 
 ExtDehumidifier:
   type: object
   description: |
-    External dehumidifier behaviour. PDF Table 21. CT80 Revision B only.
+    External dehumidifier behaviour. PDF Table 21.
 
-    Structurally similar to `Dehumidifier` but a separate resource with separate state. Only the
-    meaning of `mode` differs.
+    A separate resource from `Dehumidifier` with its own state; only the meaning of `mode` differs.
   properties:
     mode:
       type: integer
@@ -1819,6 +1825,9 @@ ExtDehumidifier:
       minimum: 20
       maximum: 90
       description: Target relative humidity as a percentage, 20 to 90.
+  required:
+    - mode
+    - setpoint
   x-pdf-section: "2.2.20 / Table 21"
 
 TimeFormat:
@@ -1835,13 +1844,32 @@ TimeFormat:
     - format
   x-pdf-section: "2.2.21 / Table 22"
 
-AirBaffle:
+AirBaffleUpdate:
   type: object
   description: |
-    External air baffle position.
+    Sets the external air baffle position. PDF Table 23, POST column.
 
-    Mode 2 is set by the radio bus only and cannot be requested through this API; only 0 and 1 are
-    writable.
+    PDF Table 23 also defines 2 (opened permanently), but that value is set by the radio bus only,
+    so it is deliberately absent here. See `AirBaffleState` for the readable form, which can report
+    all three values.
+  properties:
+    baffle_mode:
+      type: integer
+      enum:
+        - 0
+        - 1
+      description: 0 = baffle closed, 1 = opened temporarily.
+  required:
+    - baffle_mode
+  x-pdf-section: "2.2.22 / Table 23"
+
+AirBaffleState:
+  type: object
+  description: |
+    External air baffle position, as read. PDF Table 23.
+
+    Differs from `AirBaffleUpdate` only in allowing 2 (opened permanently), which the device can report
+    but which cannot be requested through this API.
   properties:
     baffle_mode:
       type: integer
@@ -1849,9 +1877,7 @@ AirBaffle:
         - 0
         - 1
         - 2
-      description: |
-        0 = baffle closed, 1 = opened temporarily, 2 = opened permanently
-        (radio-only — not settable through this API).
+      description: 0 = baffle closed, 1 = opened temporarily, 2 = opened permanently (radio only).
   required:
     - baffle_mode
   x-pdf-section: "2.2.22 / Table 23"
@@ -2129,7 +2155,7 @@ AirBaffle:
         content:
           application/json:
             schema:
-              $ref: "../schemas/tstat.yaml#/AirBaffle"
+              $ref: "../schemas/tstat.yaml#/AirBaffleState"
   post:
     operationId: setAirBaffle
     summary: Set external air baffle mode
@@ -2143,7 +2169,7 @@ AirBaffle:
       content:
         application/json:
           schema:
-            $ref: "../schemas/tstat.yaml#/AirBaffle"
+            $ref: "../schemas/tstat.yaml#/AirBaffleUpdate"
     responses:
       "200":
         description: Baffle mode set.
@@ -2183,12 +2209,39 @@ Add to the `paths:` block in `radiotherm.yaml`:
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 
-- [ ] **Step 5: Verify the path count**
+- [ ] **Step 5: Confirm every gated operation states its model support in prose**
 
-Run: `npm run bundle > $null 2>&1; (Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
+`x-device-models` is machine-readable, but a human reading the rendered docs never sees it. Every
+operation carrying that extension must also say so in its `description`. For the ten operations in
+this task the sentences are:
+
+| Operation | Sentence |
+|---|---|
+| `getStageDelay`, `setStageDelay` | Available on CT80 Revision B only; not on Revision A or CT-30-based hardware. |
+| `getFanCirculationTime`, `setFanCirculationTime` | same |
+| `getHumidifierSetpoint`, `setHumidifierSetpoint` | same |
+| `getHumidifier`, `setHumidifier` | same |
+| `getDehumidifier`, `setDehumidifier` | same |
+| `getExtDehumidifier`, `setExtDehumidifier` | same |
+| `getTimeFormat`, `setTimeFormat` | same |
+| `getAirBaffle`, `setAirBaffle` | same |
+| `getHumidity` | Available on CT80 Revision A and Revision B, but not on CT-30-based hardware. |
+
+Run: `npm run bundle > $null 2>&1`
+Then confirm no gated operation is missing the prose:
+
+```powershell
+python -c "import yaml;b=yaml.safe_load(open('docs/openapi/dist/radiotherm.bundled.yaml',encoding='utf-8'));p=b['paths'];g=[(k,m) for k,v in p.items() for m,o in v.items() if m in('get','post') and 'x-device-models' in o];print(len(g), sum(1 for k,m in g if 'Available on CT80' not in (p[k][m].get('description') or '')))"
+```
+
+Expected: `31 0` — 31 gated operations across the whole file so far, none missing the sentence.
+
+- [ ] **Step 6: Verify the path count**
+
+Run: `(Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `23`
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
 git add docs/openapi/schemas/tstat.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml
@@ -3532,7 +3585,7 @@ $b = Get-Content -Raw docs/openapi/dist/radiotherm.bundled.yaml
   'ThermostatModel','LedUpdate','UmaUpdate','PmaUpdate','RemoteTempState','RemoteTempUpdate',
   'ThermostatLock','SimpleMode','SaveEnergy','TempSwing','NightLight','TempDifferential',
   'StageDelay','FanCirculationTime','HumidityState','HumidifierSetpoint','Humidifier',
-  'Dehumidifier','ExtDehumidifier','TimeFormat','AirBaffle','HvacSettingsCt30','HvacSettingsCt80',
+  'Dehumidifier','ExtDehumidifier','TimeFormat','AirBaffleState','AirBaffleUpdate','HvacSettingsCt30','HvacSettingsCt80',
   'HvacSettings','SystemInfo','Services','SystemName','SystemCommandUpdate','SystemMode',
   'NetworkConfig','SystemInfoDeprecated','CloudConfigState','CloudConfigUpdate','CloudUrl',
   'CloudAuthkey','Success','ErrorResponse','InvalidApiResponse','NotFound','Temperature','TimeOfDay',
