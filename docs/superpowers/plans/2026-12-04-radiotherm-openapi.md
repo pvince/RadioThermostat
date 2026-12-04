@@ -1275,7 +1275,8 @@ ThermostatLock:
   description: |
     Locks the thermostat's front panel. PDF Table 9.
 
-    Lock mode 3 (utility lock) can only be set over the radio bus, not over this API.
+    Lock mode 3 (utility lock) can only be set over the radio bus, so this read schema accepts it
+    but the request schema `ThermostatLockUpdate` does not.
   properties:
     lock_mode:
       type: integer
@@ -1289,8 +1290,25 @@ ThermostatLock:
         (radio only — not settable through this API).
   required:
     - lock_mode
-  x-device-models:
-    - CT80RevB
+  x-pdf-section: "2.2.8 / Table 9"
+
+ThermostatLockUpdate:
+  type: object
+  required:
+    - lock_mode
+  description: |
+    Sets the panel lock mode. PDF Table 9, POST column.
+
+    Mode 3 (utility lock) is deliberately absent: the device sets it only over the radio bus, and a
+    POST of 3 through this API is not a supported operation.
+  properties:
+    lock_mode:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+      description: 0 = lock disabled, 1 = partial lock, 2 = full lock.
   x-pdf-section: "2.2.8 / Table 9"
 
 SimpleMode:
@@ -1305,13 +1323,13 @@ SimpleMode:
       description: 1 = normal mode, 2 = simple mode.
   required:
     - simple_mode
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.9 / Table 10"
 
 SaveEnergy:
   type: object
-  minProperties: 1
+  required:
+    - mode
+    - type
   description: |
     Save-energy behaviour. PDF Table 11.
 
@@ -1334,14 +1352,14 @@ SaveEnergy:
         3 = save energy to an absolute setpoint.
     delta:
       type: number
+      minimum: 1
+      maximum: 9
       multipleOf: 0.5
       description: |
         Temperature delta applied when `mode` is 1 and `type` is 1.
 
-        Only valid in that combination. Range 1 to 9 degrees in 0.5-degree steps. Ignored
-        otherwise.
-  x-device-models:
-    - CT80RevB
+        Only *used* in that combination; the bounds above apply whenever it is used. Range 1 to 9
+        degrees in 0.5-degree steps. Ignored otherwise.
   x-pdf-section: "2.2.10 / Table 11"
 
 TempSwing:
@@ -1357,17 +1375,12 @@ TempSwing:
       description: Swing in degrees Fahrenheit, 0.5 to 3.0 in 0.5-degree steps.
   required:
     - tswing
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.11 / Table 12"
 
 NightLight:
   type: object
   description: |
-    Display backlight intensity.
-
-    The resource returns the last-set intensity even when the light is off, so a reading of 3 does
-    not mean the light is currently illuminated.
+  description: Display backlight intensity.
   properties:
     intensity:
       type: integer
@@ -1380,8 +1393,6 @@ NightLight:
       description: 0 = off, 1 = 25%, 2 = 50%, 3 = 75%, 4 = 100%.
   required:
     - intensity
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.12 / Table 13"
 
 TempDifferential:
@@ -1399,8 +1410,6 @@ TempDifferential:
       description: Differential in degrees Fahrenheit, 2.0 to 6.0 in 1.0-degree steps.
   required:
     - temp_diff
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.13 / Table 14"
 ```
 
@@ -1713,8 +1722,6 @@ StageDelay:
       description: Stage-to-stage delay in minutes, 0 to 60.
   required:
     - stage_delay
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.14 / Table 15"
 
 FanCirculationTime:
@@ -1728,8 +1735,6 @@ FanCirculationTime:
       description: Fan circulation time in minutes, 1 to 9.
   required:
     - fan_ctime
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.15 / Table 16"
 
 HumidityState:
@@ -1792,8 +1797,6 @@ Dehumidifier:
       minimum: 20
       maximum: 90
       description: Target relative humidity as a percentage, 20 to 90.
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.19 / Table 20"
 
 ExtDehumidifier:
@@ -1816,8 +1819,6 @@ ExtDehumidifier:
       minimum: 20
       maximum: 90
       description: Target relative humidity as a percentage, 20 to 90.
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.20 / Table 21"
 
 TimeFormat:
@@ -1832,8 +1833,6 @@ TimeFormat:
       description: 1 = 12-hour (AM/PM), 2 = 24-hour.
   required:
     - format
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.21 / Table 22"
 
 AirBaffle:
@@ -1855,8 +1854,6 @@ AirBaffle:
         (radio-only — not settable through this API).
   required:
     - baffle_mode
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.22 / Table 23"
 ```
 
@@ -2291,8 +2288,6 @@ HvacSettingsCt80:
     - aux_type
     - heat_stages
     - cool_stages
-  x-device-models:
-    - CT80RevB
   x-pdf-section: "2.2.23 / Table 25"
 
 HvacSettings:
