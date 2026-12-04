@@ -11,9 +11,12 @@ rules:
   # Tag order carries meaning here: Thermostat -> System -> Cloud.
   tags-alphabetical: "off"
 
-  # Every operation returns 200 {"success": 0} or 404. There is no 4xx JSON contract.
-  operation-4xx-response: "off"
-
   # This document describes a vendor PDF that carries restrictive terms of use.
   # Declaring a licence for the API itself would misrepresent it.
   info-license: "off"
+
+  # Pinned explicitly so a future change to `extends` cannot silently weaken them.
+  struct: error
+  no-unresolved-refs: error
+  operation-operationId: error
+  operation-operationId-unique: error

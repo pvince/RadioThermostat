@@ -2,11 +2,15 @@
   "name": "radiotherm-openapi",
   "version": "0.0.0",
   "private": true,
+  "engines": {
+    "node": ">=20.19.0",
+    "npm": ">=10.0.0"
+  },
   "description": "OpenAPI 3.1 description of the Radio Thermostat CT50/CT80 local REST API",
   "scripts": {
     "lint": "redocly lint docs/openapi/radiotherm.yaml",
     "bundle": "redocly bundle docs/openapi/radiotherm.yaml -o docs/openapi/dist/radiotherm.bundled.yaml",
-    "preview": "redocly preview-docs docs/openapi/radiotherm.yaml"
+    "preview": "redocly build-docs docs/openapi/radiotherm.yaml -o docs/openapi/dist/radiotherm.html"
   },
   "devDependencies": {
     "@redocly/cli": "^2.87.0"
