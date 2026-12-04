@@ -902,3 +902,26 @@
         $ref: "../schemas/responses.yaml#/NotFound"
     x-device-models:
       - CT80RevB
+
+/tstat/hvac_settings:
+  get:
+    operationId: getHvacSettings
+    summary: Get HVAC hardware configuration
+    description: |
+      Reports the installed HVAC configuration.
+
+      The response shape differs by hardware: CT-30-based units return `hvac_code`, while CT80
+      Revision B returns explicit stage counts.
+
+      Read-only.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: HVAC configuration in whichever shape the hardware uses.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/hvac.yaml#/HvacSettings"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"

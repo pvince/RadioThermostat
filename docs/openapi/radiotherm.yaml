@@ -160,3 +160,5 @@ paths:
     $ref: "./paths/tstat.yaml#/~1tstat~1time~1format"
   /tstat/air_baffle:
     $ref: "./paths/tstat.yaml#/~1tstat~1air_baffle"
+  /tstat/hvac_settings:
+    $ref: "./paths/tstat.yaml#/~1tstat~1hvac_settings"
