@@ -215,3 +215,285 @@
               $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/lock:
+  get:
+    operationId: getTstatLock
+    summary: Get panel lock mode
+    description: Reports whether and how the thermostat's front panel is locked. CT80 Revision B only.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current lock mode.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/ThermostatLock"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setTstatLock
+    summary: Set panel lock mode
+    description: Locks the front panel. Mode 3 (utility lock) cannot be set here; it is radio-only.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/ThermostatLock"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/simple_mode:
+  get:
+    operationId: getSimpleMode
+    summary: Get simple mode
+    description: Reports whether the thermostat is in standard or simplified mode.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current mode.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/SimpleMode"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setSimpleMode
+    summary: Set simple mode
+    description: Switches the thermostat between its standard and simplified interfaces.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/SimpleMode"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/save_energy:
+  get:
+    operationId: getSaveEnergy
+    summary: Get save-energy configuration
+    description: Reports the save-energy mode, type and delta.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current configuration.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/SaveEnergy"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setSaveEnergy
+    summary: Set save-energy configuration
+    description: Configures save-energy behaviour. `delta` is only used when mode is 1 and type is 1.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/SaveEnergy"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/tswing:
+  get:
+    operationId: getTempSwing
+    summary: Get temperature swing
+    description: Reports how far the room may drift from target before the HVAC cycles.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current swing.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/TempSwing"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setTempSwing
+    summary: Set temperature swing
+    description: Sets the temperature swing, 0.5 to 3.0 °F in 0.5-degree steps.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/TempSwing"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/night_light:
+  get:
+    operationId: getNightLight
+    summary: Get night light intensity
+    description: |
+      Reports the configured backlight intensity. Returns the last-set value even when the light is
+      off, so a non-zero value does not imply the light is on.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current intensity.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/NightLight"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setNightLight
+    summary: Set night light intensity
+    description: Sets the display backlight intensity.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/NightLight"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/heat:
+  get:
+    operationId: getHeatDifferential
+    summary: Get heating temperature differential
+    description: Reports the temperature differential used for heating.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current differential.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/TempDifferential"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setHeatDifferential
+    summary: Set heating temperature differential
+    description: Sets the heating differential, 2.0 to 6.0 °F in 1.0-degree steps.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/TempDifferential"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/cool:
+  get:
+    operationId: getCoolDifferential
+    summary: Get cooling temperature differential
+    description: Reports the temperature differential used for cooling.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current differential.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/TempDifferential"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setCoolDifferential
+    summary: Set cooling temperature differential
+    description: Sets the cooling differential, 2.0 to 6.0 °F in 1.0-degree steps.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/TempDifferential"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"

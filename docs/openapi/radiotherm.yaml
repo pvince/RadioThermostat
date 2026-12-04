@@ -128,3 +128,17 @@ paths:
     $ref: "./paths/tstat.yaml#/~1tstat~1pma"
   /tstat/remote_temp:
     $ref: "./paths/tstat.yaml#/~1tstat~1remote_temp"
+  /tstat/lock:
+    $ref: "./paths/tstat.yaml#/~1tstat~1lock"
+  /tstat/simple_mode:
+    $ref: "./paths/tstat.yaml#/~1tstat~1simple_mode"
+  /tstat/save_energy:
+    $ref: "./paths/tstat.yaml#/~1tstat~1save_energy"
+  /tstat/tswing:
+    $ref: "./paths/tstat.yaml#/~1tstat~1tswing"
+  /tstat/night_light:
+    $ref: "./paths/tstat.yaml#/~1tstat~1night_light"
+  /tstat/heat:
+    $ref: "./paths/tstat.yaml#/~1tstat~1heat"
+  /tstat/cool:
+    $ref: "./paths/tstat.yaml#/~1tstat~1cool"

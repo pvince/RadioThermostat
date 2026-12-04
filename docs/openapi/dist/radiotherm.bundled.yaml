@@ -319,6 +319,281 @@ paths:
                 $ref: '#/components/schemas/PostResult'
         '404':
           $ref: '#/components/responses/NotFound'
+  /tstat/lock:
+    get:
+      operationId: getTstatLock
+      summary: Get panel lock mode
+      description: Reports whether and how the thermostat's front panel is locked. CT80 Revision B only.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current lock mode.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThermostatLock'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setTstatLock
+      summary: Set panel lock mode
+      description: Locks the front panel. Mode 3 (utility lock) cannot be set here; it is radio-only.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThermostatLock'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/simple_mode:
+    get:
+      operationId: getSimpleMode
+      summary: Get simple mode
+      description: Reports whether the thermostat is in standard or simplified mode.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current mode.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimpleMode'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setSimpleMode
+      summary: Set simple mode
+      description: Switches the thermostat between its standard and simplified interfaces.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimpleMode'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/save_energy:
+    get:
+      operationId: getSaveEnergy
+      summary: Get save-energy configuration
+      description: Reports the save-energy mode, type and delta.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaveEnergy'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setSaveEnergy
+      summary: Set save-energy configuration
+      description: Configures save-energy behaviour. `delta` is only used when mode is 1 and type is 1.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveEnergy'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/tswing:
+    get:
+      operationId: getTempSwing
+      summary: Get temperature swing
+      description: Reports how far the room may drift from target before the HVAC cycles.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current swing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TempSwing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setTempSwing
+      summary: Set temperature swing
+      description: Sets the temperature swing, 0.5 to 3.0 °F in 0.5-degree steps.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TempSwing'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/night_light:
+    get:
+      operationId: getNightLight
+      summary: Get night light intensity
+      description: |
+        Reports the configured backlight intensity. Returns the last-set value even when the light is
+        off, so a non-zero value does not imply the light is on.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current intensity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NightLight'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setNightLight
+      summary: Set night light intensity
+      description: Sets the display backlight intensity.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NightLight'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/heat:
+    get:
+      operationId: getHeatDifferential
+      summary: Get heating temperature differential
+      description: Reports the temperature differential used for heating.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current differential.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TempDifferential'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setHeatDifferential
+      summary: Set heating temperature differential
+      description: Sets the heating differential, 2.0 to 6.0 °F in 1.0-degree steps.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TempDifferential'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/cool:
+    get:
+      operationId: getCoolDifferential
+      summary: Get cooling temperature differential
+      description: Reports the temperature differential used for cooling.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current differential.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TempDifferential'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setCoolDifferential
+      summary: Set cooling temperature differential
+      description: Sets the cooling differential, 2.0 to 6.0 °F in 1.0-degree steps.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TempDifferential'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   schemas:
     Temperature:
@@ -813,6 +1088,133 @@ components:
             Remote temperature in degrees Fahrenheit. Replaces the local sensor reading. Sending this
             enables remote temperature mode.
       x-pdf-section: 2.2.7 / Table 8
+    ThermostatLock:
+      type: object
+      description: |
+        Locks the thermostat's front panel. PDF Table 9.
+
+        Lock mode 3 (utility lock) can only be set over the radio bus, not over this API.
+      properties:
+        lock_mode:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+          description: |
+            0 = lock disabled, 1 = partial lock, 2 = full lock, 3 = utility lock
+            (radio only — not settable through this API).
+      required:
+        - lock_mode
+      x-device-models:
+        - CT80RevB
+      x-pdf-section: 2.2.8 / Table 9
+    SimpleMode:
+      type: object
+      description: Switches the thermostat between its standard and simplified interfaces.
+      properties:
+        simple_mode:
+          type: integer
+          enum:
+            - 1
+            - 2
+          description: 1 = normal mode, 2 = simple mode.
+      required:
+        - simple_mode
+      x-device-models:
+        - CT80RevB
+      x-pdf-section: 2.2.9 / Table 10
+    SaveEnergy:
+      type: object
+      minProperties: 1
+      description: |
+        Save-energy behaviour. PDF Table 11.
+
+        `delta` is only meaningful when `mode` is 1 **and** `type` is 1. In that case it is a
+        temperature delta from 1 to 9 degrees in 0.5-degree steps. This conditional range is
+        deliberately not expressed as an OpenAPI `if`/`then`; see the property description.
+      properties:
+        mode:
+          allOf:
+            - $ref: '#/components/schemas/EnabledFlag'
+          description: 0 = save energy disabled, 1 = enabled.
+        type:
+          type: integer
+          enum:
+            - 1
+            - 2
+            - 3
+          description: |
+            1 = adjust target by delta, 2 = go to the least consuming point in the running program,
+            3 = save energy to an absolute setpoint.
+        delta:
+          type: number
+          multipleOf: 0.5
+          description: |
+            Temperature delta applied when `mode` is 1 and `type` is 1.
+
+            Only valid in that combination. Range 1 to 9 degrees in 0.5-degree steps. Ignored
+            otherwise.
+      x-device-models:
+        - CT80RevB
+      x-pdf-section: 2.2.10 / Table 11
+    TempSwing:
+      type: object
+      description: |
+        Temperature swing — how far the room may drift from target before the HVAC stage cycles.
+      properties:
+        tswing:
+          type: number
+          minimum: 0.5
+          maximum: 3
+          multipleOf: 0.5
+          description: Swing in degrees Fahrenheit, 0.5 to 3.0 in 0.5-degree steps.
+      required:
+        - tswing
+      x-device-models:
+        - CT80RevB
+      x-pdf-section: 2.2.11 / Table 12
+    NightLight:
+      type: object
+      description: |
+        Display backlight intensity.
+
+        The resource returns the last-set intensity even when the light is off, so a reading of 3 does
+        not mean the light is currently illuminated.
+      properties:
+        intensity:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+          description: 0 = off, 1 = 25%, 2 = 50%, 3 = 75%, 4 = 100%.
+      required:
+        - intensity
+      x-device-models:
+        - CT80RevB
+      x-pdf-section: 2.2.12 / Table 13
+    TempDifferential:
+      type: object
+      description: |
+        Temperature differential for heat or cool. PDF Table 14.
+
+        Served at `/tstat/heat` and `/tstat/cool` respectively. Both endpoints use this schema.
+      properties:
+        temp_diff:
+          type: number
+          minimum: 2
+          maximum: 6
+          multipleOf: 1
+          description: Differential in degrees Fahrenheit, 2.0 to 6.0 in 1.0-degree steps.
+      required:
+        - temp_diff
+      x-device-models:
+        - CT80RevB
+      x-pdf-section: 2.2.13 / Table 14
   responses:
     NotFound:
       description: |
