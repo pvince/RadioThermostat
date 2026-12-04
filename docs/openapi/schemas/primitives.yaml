@@ -109,8 +109,10 @@ HttpdHandlers:
     `{"/tstat": [1, 1], "/sys/services": [1, 0]}`.
   additionalProperties:
     type: array
+    description: |
+      Exactly two integers. The tuple is closed by `items: false`, which forbids a third element —
+      `prefixItems` alone would allow one.
     minItems: 2
-    maxItems: 2
     prefixItems:
       - type: integer
         enum:
