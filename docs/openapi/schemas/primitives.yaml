@@ -1,0 +1,115 @@
+Temperature:
+  type: number
+  multipleOf: 0.5
+  description: |
+    A temperature in degrees Fahrenheit, quantised to 0.5 °F.
+
+    A value of `-1` means the thermostat failed to read the sensor. It is a transient error, not a
+    temperature. Clients must treat `-1` as a failure and must not clamp, coerce or round it into a
+    plausible value.
+  x-sentinel: -1
+
+TimeOfDay:
+  type: object
+  description: |
+    The thermostat's internal clock.
+
+    The PDF's prose names these fields `hours` and `minutes`; every worked example in the PDF and
+    every captured cloud payload uses `hour` and `minute`. The examples and captures are
+    authoritative.
+  properties:
+    day:
+      type: integer
+      minimum: 0
+      maximum: 6
+      description: Day of week, 0 = Monday through 6 = Sunday.
+    hour:
+      type: integer
+      minimum: 0
+      maximum: 23
+      description: Hours elapsed since midnight.
+    minute:
+      type: integer
+      minimum: 0
+      maximum: 59
+      description: Minutes elapsed since the start of the hour.
+  required:
+    - day
+    - hour
+    - minute
+
+ModeName:
+  type: string
+  enum:
+    - heat
+    - cool
+  description: Program family. Only `heat` and `cool` exist.
+
+DayName:
+  type: string
+  enum:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+    - sun
+  description: Three-letter day abbreviation, as used in the URI.
+
+Tmode:
+  type: integer
+  enum:
+    - 0
+    - 1
+    - 2
+    - 3
+  description: |
+    Operating mode: 0 = OFF, 1 = HEAT, 2 = COOL, 3 = AUTO.
+
+    Value 3 (AUTO) is unavailable on CT-30-based hardware.
+  x-sentinel: -1
+
+Fmode:
+  type: integer
+  enum:
+    - 0
+    - 1
+    - 2
+  description: |
+    Fan mode: 0 = AUTO, 1 = AUTO/CIRCULATE, 2 = ON.
+
+    Value 1 (AUTO/CIRCULATE) is unavailable on CT-30-based hardware.
+  x-sentinel: -1
+
+EnabledFlag:
+  type: integer
+  enum:
+    - 0
+    - 1
+  description: 0 = disabled, 1 = enabled.
+  x-sentinel: -1
+
+HttpdHandlers:
+  type: object
+  description: |
+    Map of URI to a two-element array of `[get_allowed, post_allowed]`.
+
+    Keys are URIs and vary by model and firmware, so they are not enumerated. Example:
+    `{"/tstat": [1, 1], "/sys/services": [1, 0]}`.
+  additionalProperties:
+    type: array
+    minItems: 2
+    maxItems: 2
+    prefixItems:
+      - type: integer
+        enum:
+          - 0
+          - 1
+        description: 1 if GET is allowed.
+      - type: integer
+        enum:
+          - 0
+          - 1
+        description: 1 if POST is allowed.
+    items: false

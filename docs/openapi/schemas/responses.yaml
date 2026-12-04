@@ -1,0 +1,61 @@
+Success:
+  type: object
+  description: |
+    Returned by every successful POST.
+
+    Firmware 1.04.64 and earlier returns the bare string `"Tstat Command Processed"` on success
+    instead of this object, and reports `{"success": 0}` even when the request contained invalid
+    fields. Firmware 1.04.82 and later reports the count of fields actually processed in `success`.
+  properties:
+    success:
+      type: integer
+      const: 0
+      description: Always 0. See the schema description for firmware caveats.
+  required:
+    - success
+
+ErrorResponse:
+  type: object
+  description: |
+    Returned when the POST body is missing a required field or is otherwise unusable. The most
+    likely cause is an absent field in the request body.
+  properties:
+    error:
+      type: integer
+      const: -1
+      description: Always -1.
+  required:
+    - error
+
+InvalidApiResponse:
+  type: object
+  description: |
+    Returned for an unrecognised URI.
+
+    PDF section 2.7.1 separately states that an invalid URI returns a 404 HTML page rather than this
+    JSON body. Both behaviours are documented, so the `NotFound` response below declares both media
+    types.
+  properties:
+    error_msg:
+      type: string
+      const: Invalid HTTP API
+  required:
+    - error_msg
+
+NotFound:
+  description: |
+    The URI is not implemented by this device.
+
+    The PDF documents two different failure shapes for an unknown URI: a 404 HTML page redirecting
+    back to the device home page (section 2.7.1) and `{"error_msg": "Invalid HTTP API"}`
+    (section 2.7.2). Both are declared, because a client must handle whichever it receives.
+
+    Which resources exist varies by model. Use `GET /sys/services` to discover the real set.
+  content:
+    application/json:
+      schema:
+        $ref: "#/InvalidApiResponse"
+    text/html:
+      schema:
+        type: string
+        description: An HTML page redirecting to the device's home page.
