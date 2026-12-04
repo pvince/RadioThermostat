@@ -2,13 +2,17 @@ openapi: 3.1.0
 
 info:
   title: Radio Thermostat Local API
-  version: "1.3"
+  version: "1.0.0"
   description: |
     # Radio Thermostat Local API
 
     An OpenAPI description of the local HTTP API documented in *Radio Thermostat Company of
     America Wi-Fi USNAP Module API, Version 1.3, 22 March 2012*. That document describes
     **Thermostat API version 100** and **System API version 113**.
+
+    The `version` field above is the revision of *this description*, not of the API. The constants
+    that identify the device are `api_version` 113 in `GET /sys` and `version` 100 in
+    `GET /tstat/version`.
 
     This is the API the thermostat serves on the local network. It is **not** the cloud push
     protocol, in which the thermostat POSTs AES-encrypted state to a remote server.
@@ -32,17 +36,23 @@ info:
 
     - Field ordering within a JSON object is not significant.
     - Unknown fields in a response must be ignored, not rejected.
-    - Arrays may gain additional columns. Locate columns by header name, never by position.
+    - Arrays may gain additional indices; ignore indices you do not understand.
+    - Arrays that carry a header row must be read by column *name*, never by position.
     - New error codes may appear. A client must handle codes it does not recognise.
 
     ## Device constraints that shape every client
 
+    These come from the project's own notes and captures, not from the PDF, and they matter more
+    than most of what the PDF does say:
+
     - **The web server is single-threaded.** Connections are processed serially. One slow request
-      blocks every other request until it completes.
-    - **Chunked transfer encoding is not supported.** Always send `Content-Length`.
+      blocks every other request until it completes. (PDF section 2.6.1.)
+    - **Chunked transfer encoding is not supported.** Always send `Content-Length`. (Section 2.6.2
+      states the prohibition; sending `Content-Length` is the implication.)
     - **The device is slow, and times out while actively heating or cooling.** Keep request
-      frequency low.
-    - **Setting the device time clears `hold`.** This is a firmware quirk.
+      frequency low. (Observed behaviour, not documented.)
+    - **Setting the device time clears `hold`.** This is a firmware quirk. (Observed behaviour, not
+      documented.)
 
     ## `t_heat`, `t_cool` and mode switching
 
@@ -60,12 +70,23 @@ info:
 
     ## Coverage
 
-    36 paths are transcribed from the PDF. Three further paths — `/tstat/ttemp`, `/tstat/datalog`
-    and `/tstat/power` — are attested only by the `radiotherm` Python wrapper and are marked
-    `x-source: radiotherm-wrapper` with `x-verification: unconfirmed`.
+    Every URI in the PDF's data-representation tables is transcribed here. Three further paths —
+    `/tstat/ttemp`, `/tstat/datalog` and `/tstat/power` — are attested only by the `radiotherm`
+    Python wrapper and are marked `x-source: radiotherm-wrapper` with
+    `x-verification: unconfirmed`.
+
+    Some URIs appear in `/sys/services`'s `httpd_handlers` but have no documented representation and
+    are deliberately omitted: the firmware upload and update endpoints (`/sys/updater`,
+    `/sys/filesystem`, `/sys/firmware`, `/sys/fs-image`, `/sys/fw-image`), `/sys/scan`, and
+    `/sys/reboot` (whose function is reachable through `/sys/command`). Describing them would mean
+    inventing their contracts.
+
+    Note also that PDF section 2.4 deprecates the behaviour where POSTing `t_heat`/`t_cool` sets an
+    *absolute* target on some firmware flavours. `t_type_post` reports which behaviour a unit
+    exhibits.
 
   contact:
-    name: Project repository
+    name: Protocol research
     url: https://github.com/mhrivnak/radiotherm
 
 servers:
