@@ -38,16 +38,18 @@
             $ref: "../schemas/tstat.yaml#/TstatUpdate"
     responses:
       "200":
-        description: Update applied.
+        description: |
+          Update applied, **or rejected**.
+
+          The PDF documents no HTTP status for a failed POST — only the response *body* changes to
+          `{"error": -1}` (section 2.7.2), and even that is described as future-firmware behaviour.
+          The only status the PDF names anywhere is 404 for an unknown URI. So a client must inspect
+          the body rather than the status code.
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
-      "400":
-        description: No usable field was supplied.
-        content:
-          application/json:
-            schema:
-              $ref: "../schemas/responses.yaml#/ErrorResponse"
+              oneOf:
+                - $ref: "../schemas/responses.yaml#/Success"
+                - $ref: "../schemas/responses.yaml#/ErrorResponse"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"

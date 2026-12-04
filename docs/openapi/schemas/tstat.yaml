@@ -20,11 +20,11 @@ TstatState:
       description: Current fan mode.
     override:
       type: integer
-      enum:
-        - 0
-        - 1
       description: |
         1 when a temporary target override is active, 0 otherwise.
+
+        Firmware prior to 1.04 may report **any non-zero value** while an override is active, so
+        test for non-zero rather than equality with 1.
 
         On CT-30-based hardware this reads 0 even when an override is active. That is a firmware
         defect described in PDF Table 32, not a client error.
@@ -70,7 +70,10 @@ TstatState:
       enum:
         - 0
         - 1
-      description: 0 disables absolute target temperature mode, 1 enables it.
+      description: |
+        0 disables absolute target temperature mode, 1 enables it.
+
+        Read-only. PDF Table 2 marks this GET-only; it cannot be set through `POST /tstat`.
     t_type_post:
       type: integer
       enum:

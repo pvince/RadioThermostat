@@ -1,0 +1,542 @@
+openapi: 3.1.0
+info:
+  title: Radio Thermostat Local API
+  version: 1.0.0
+  description: |
+    # Radio Thermostat Local API
+
+    An OpenAPI description of the local HTTP API documented in *Radio Thermostat Company of
+    America Wi-Fi USNAP Module API, Version 1.3, 22 March 2012*. That document describes
+    **Thermostat API version 100** and **System API version 113**.
+
+    The `version` field above is the revision of *this description*, not of the API. The constants
+    that identify the device are `api_version` 113 in `GET /sys` and `version` 100 in
+    `GET /tstat/version`.
+
+    This is the API the thermostat serves on the local network. It is **not** the cloud push
+    protocol, in which the thermostat POSTs AES-encrypted state to a remote server.
+
+    ## This API is unauthenticated
+
+    Any host on the local network can read every value and change every setting. There is no
+    authentication, no authorisation and no TLS. A `GET /cloud` reveals the cloud `authkey`, which
+    is the sole secret from which the cloud protocol's encryption keys derive.
+
+    ## The `-1` sentinel
+
+    Any thermostat-specific value may report `-1` to indicate that the device failed to read it.
+    This is transient and is not a valid value for any field. See PDF section 2.7.3.
+
+    Clients must detect `-1` and raise. Do not clamp, coerce or round it.
+
+    ## Forward compatibility
+
+    The PDF (section 1.2) requires clients to tolerate change:
+
+    - Field ordering within a JSON object is not significant.
+    - Unknown fields in a response must be ignored, not rejected.
+    - Arrays may gain additional indices; ignore indices you do not understand.
+    - Arrays that carry a header row must be read by column *name*, never by position.
+    - New error codes may appear. A client must handle codes it does not recognise.
+
+    ## Device constraints that shape every client
+
+    These come from the project's own notes and captures, not from the PDF, and they matter more
+    than most of what the PDF does say:
+
+    - **The web server is single-threaded.** Connections are processed serially. One slow request
+      blocks every other request until it completes. (PDF section 2.6.1.)
+    - **Chunked transfer encoding is not supported.** Always send `Content-Length`. (Section 2.6.2
+      states the prohibition; sending `Content-Length` is the implication.)
+    - **The device is slow, and times out while actively heating or cooling.** Keep request
+      frequency low. (Observed behaviour, not documented.)
+    - **Setting the device time clears `hold`.** This is a firmware quirk. (Observed behaviour, not
+      documented.)
+
+    ## `t_heat`, `t_cool` and mode switching
+
+    Per PDF section 2.6.3, POSTing `t_heat` switches the thermostat to HEAT and POSTing `t_cool`
+    switches it to COOL. Each property that carries this behaviour records it in an
+    `x-implies-tmode` extension.
+
+    To change a setpoint **without** changing the operating mode, use `it_heat` or `it_cool`
+    instead. They carry no `x-implies-tmode`.
+
+    ## No server-error contract
+
+    The source document describes no 5xx behaviour, so none is declared here. Treat an unexpected
+    status as an unmodelled failure rather than assuming a specific error shape.
+
+    ## Coverage
+
+    Every URI in the PDF's data-representation tables is transcribed here. Three further paths —
+    `/tstat/ttemp`, `/tstat/datalog` and `/tstat/power` — are attested only by the `radiotherm`
+    Python wrapper and are marked `x-source: radiotherm-wrapper` with
+    `x-verification: unconfirmed`.
+
+    Some URIs appear in `/sys/services`'s `httpd_handlers` but have no documented representation and
+    are deliberately omitted: the firmware upload and update endpoints (`/sys/updater`,
+    `/sys/filesystem`, `/sys/firmware`, `/sys/fs-image`, `/sys/fw-image`), `/sys/scan`, and
+    `/sys/reboot` (whose function is reachable through `/sys/command`). Describing them would mean
+    inventing their contracts.
+
+    Note also that PDF section 2.4 deprecates the behaviour where POSTing `t_heat`/`t_cool` sets an
+    *absolute* target on some firmware flavours. `t_type_post` reports which behaviour a unit
+    exhibits.
+  contact:
+    name: Protocol research
+    url: https://github.com/mhrivnak/radiotherm
+servers:
+  - url: http://{host}
+    description: The thermostat on the local network. No TLS is offered by the device.
+    variables:
+      host:
+        default: 192.168.1.101
+        description: IP address or hostname of the thermostat.
+security: []
+tags:
+  - name: Thermostat
+    description: |
+      The `tstat` subsystem. Reading current state, and controlling setpoints, modes, schedules,
+      humidity and the hardware configuration of the unit itself.
+  - name: System
+    description: |
+      The `sys` subsystem. Device identity, WiFi configuration, system name, and the reboot
+      command.
+  - name: Cloud
+    description: |
+      The `cloud` subsystem. Read and change where the thermostat pushes its state. This is how a
+      device that no longer has a vendor cloud is redirected to a local server.
+paths:
+  /tstat:
+    get:
+      operationId: getTstat
+      summary: Get current thermostat state
+      description: |
+        Returns the current state of the thermostat: room temperature, modes, setpoints, HVAC state
+        and clock. This is the resource a client polls.
+
+        Individual fields may be absent or report `-1` if the device could not read them.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: The current state. Fields are individually optional.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TstatState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: updateTstat
+      summary: Update thermostat state
+      description: |
+        Applies a partial update. Send any subset of the writable fields; at least one is required.
+
+        **`t_heat` implies HEAT and `t_cool` implies COOL.** The device switches operating mode to
+        match. Use `it_heat`/`it_cool` to set a setpoint without changing mode.
+
+        **Setting `time` clears `hold`.**
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TstatUpdate'
+      responses:
+        '200':
+          description: |
+            Update applied, **or rejected**.
+
+            The PDF documents no HTTP status for a failed POST — only the response *body* changes to
+            `{"error": -1}` (section 2.7.2), and even that is described as future-firmware behaviour.
+            The only status the PDF names anywhere is 404 for an unknown URI. So a client must inspect
+            the body rather than the status code.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Success'
+                  - $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    Temperature:
+      type: number
+      multipleOf: 0.5
+      description: |
+        A temperature in degrees Fahrenheit, quantised to 0.5 °F.
+
+        A value of `-1` means the thermostat failed to read the sensor. It is a transient error, not a
+        temperature. Clients must treat `-1` as a failure and must not clamp, coerce or round it into a
+        plausible value.
+      x-sentinel: -1
+    Tmode:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+        - 3
+      description: |
+        Operating mode: 0 = OFF, 1 = HEAT, 2 = COOL, 3 = AUTO.
+
+        A value of `-1` means the device failed to read the mode. Treat it as a failure, not as a
+        mode. `-1` is not a member of the enum.
+
+        Value 3 (AUTO) is unavailable on CT-30-based hardware.
+      x-sentinel: -1
+    Fmode:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+      description: |
+        Fan mode: 0 = AUTO, 1 = AUTO/CIRCULATE, 2 = ON.
+
+        A value of `-1` means the device failed to read the mode. Treat it as a failure, not as a
+        mode. `-1` is not a member of the enum.
+
+        Value 1 (AUTO/CIRCULATE) is unavailable on CT-30-based hardware.
+      x-sentinel: -1
+    EnabledFlag:
+      type: integer
+      enum:
+        - 0
+        - 1
+      description: |
+        0 = disabled, 1 = enabled.
+
+        A value of `-1` means the device failed to read the flag. Treat it as a failure, not as
+        "disabled". `-1` is not a member of the enum.
+      x-sentinel: -1
+    TimeOfDay:
+      type: object
+      description: |
+        The thermostat's internal clock.
+
+        The PDF's prose names these fields `hours` and `minutes`; every worked example in the PDF and
+        every captured cloud payload uses `hour` and `minute`. The examples and captures are
+        authoritative.
+      properties:
+        day:
+          type: integer
+          minimum: 0
+          maximum: 6
+          description: Day of week, 0 = Monday through 6 = Sunday.
+        hour:
+          type: integer
+          minimum: 0
+          maximum: 23
+          description: Hours elapsed since midnight.
+        minute:
+          type: integer
+          minimum: 0
+          maximum: 59
+          description: Minutes elapsed since the start of the hour.
+      required:
+        - day
+        - hour
+        - minute
+    ProgramMode:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+        - 3
+      description: |
+        Active program: 0 = Program A, 1 = Program B, 2 = Vacation, 3 = Holiday.
+
+        A value of `-1` means the device failed to read the mode. Treat it as a failure, not as a
+        program. `-1` is not a member of the enum.
+
+        Not available on CT-30-based hardware, and not on CT80 Revision A.
+      x-sentinel: -1
+    TstatState:
+      type: object
+      description: |
+        Current state of the thermostat, as returned by `GET /tstat`. PDF Table 2.
+
+        No field is required. The PDF's own error example is
+        `{"tmode": -1, "fmode": 2, "temp": -1, "hold": 1}`, so a field may be absent or may be `-1`.
+      properties:
+        temp:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Current room temperature.
+        tmode:
+          allOf:
+            - $ref: '#/components/schemas/Tmode'
+          description: Current operating mode.
+        fmode:
+          allOf:
+            - $ref: '#/components/schemas/Fmode'
+          description: Current fan mode.
+        override:
+          type: integer
+          description: |
+            1 when a temporary target override is active, 0 otherwise.
+
+            Firmware prior to 1.04 may report **any non-zero value** while an override is active, so
+            test for non-zero rather than equality with 1.
+
+            On CT-30-based hardware this reads 0 even when an override is active. That is a firmware
+            defect described in PDF Table 32, not a client error.
+          x-sentinel: -1
+        hold:
+          allOf:
+            - $ref: '#/components/schemas/EnabledFlag'
+          description: 1 when hold is enabled. Setting the device time clears this.
+        t_heat:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: |
+            Target heat setpoint.
+
+            Some firmware flavours store the absolute target rather than the temporary target when this
+            is POSTed. `t_type_post` reports which. That behaviour is deprecated.
+        t_cool:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: |
+            Target cool setpoint.
+
+            Some firmware flavours store the absolute target rather than the temporary target when this
+            is POSTed. `t_type_post` reports which. That behaviour is deprecated.
+        it_heat:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Temporary target heat setpoint that does not change the operating mode.
+        it_cool:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Temporary target cool setpoint that does not change the operating mode.
+        a_heat:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Absolute target heat setpoint.
+        a_cool:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Absolute target cool setpoint.
+        a_mode:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: |
+            0 disables absolute target temperature mode, 1 enables it.
+
+            Read-only. PDF Table 2 marks this GET-only; it cannot be set through `POST /tstat`.
+        t_type_post:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+          deprecated: true
+          description: |
+            0 = POSTing `t_heat`/`t_cool` sets the temporary target, 1 = it sets the absolute target,
+            2 = unknown.
+
+            Deprecated in PDF section 2.4 and will be removed. Do not build new logic on it.
+        tstate:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+          description: |
+            HVAC operating state: 0 = OFF, 1 = HEAT, 2 = COOL. May be unavailable on some models.
+          x-sentinel: -1
+        fstate:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: Fan operating state, 0 = OFF, 1 = ON. Only reported by CT-30-based units.
+          x-sentinel: -1
+        time:
+          allOf:
+            - $ref: '#/components/schemas/TimeOfDay'
+          description: The thermostat's internal clock.
+        program_mode:
+          allOf:
+            - $ref: '#/components/schemas/ProgramMode'
+          description: Active program.
+        ttarget:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+          description: |
+            The target the thermostat is currently driving toward: 0 = Off, 1 = Heat, 2 = Cool. In AUTO
+            mode this reports which of the two it picked.
+
+            Unavailable on CT-30-based hardware and on CT80 Revision A.
+          x-sentinel: -1
+      x-pdf-section: 2.2.2 / Table 2
+    InvalidApiResponse:
+      type: object
+      description: |
+        Returned for an unrecognised URI.
+
+        PDF section 2.7.1 separately states that an invalid URI returns a 404 HTML page rather than this
+        JSON body. Both behaviours are documented, so the `NotFound` response below declares both media
+        types.
+      properties:
+        error_msg:
+          type: string
+          description: Human-readable message. Currently always `Invalid HTTP API`.
+          examples:
+            - Invalid HTTP API
+      required:
+        - error_msg
+    TstatUpdate:
+      type: object
+      minProperties: 1
+      description: |
+        A partial update to the thermostat. PDF Table 2, POST column.
+
+        Send any subset of these fields. `minProperties: 1` forbids an empty body; every other
+        combination is accepted by the device, though only some are meaningful.
+
+        Common bodies:
+
+        - `{"tmode": 1, "t_heat": 72}` — switch to HEAT and set the target.
+        - `{"hold": 1}` — enable hold without touching the setpoint.
+        - `{"it_heat": 70}` — set the heat target on a non-HEAT unit without changing mode.
+        - `{"time": {"day": 0, "hour": 14, "minute": 30}}` — set the clock; **this clears `hold`**.
+      properties:
+        tmode:
+          allOf:
+            - $ref: '#/components/schemas/Tmode'
+          description: Set the operating mode.
+        fmode:
+          allOf:
+            - $ref: '#/components/schemas/Fmode'
+          description: Set the fan mode.
+        hold:
+          allOf:
+            - $ref: '#/components/schemas/EnabledFlag'
+          description: Enable or disable hold.
+        t_heat:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Set the heat target. **Switches the thermostat to HEAT.**
+          x-implies-tmode: 1
+        t_cool:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Set the cool target. **Switches the thermostat to COOL.**
+          x-implies-tmode: 2
+        it_heat:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Set the heat target without changing the operating mode.
+        it_cool:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Set the cool target without changing the operating mode.
+        a_heat:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Set the absolute heat target.
+        a_cool:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Set the absolute cool target.
+        a_mode:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: Disable (0) or enable (1) absolute target temperature mode.
+        time:
+          allOf:
+            - $ref: '#/components/schemas/TimeOfDay'
+          description: |
+            Set the thermostat's clock.
+
+            **This clears `hold`.** That is firmware behaviour, not a client mistake. Re-send `hold`
+            after setting the time if you need it to stay on.
+        program_mode:
+          allOf:
+            - $ref: '#/components/schemas/ProgramMode'
+          description: Set the active program.
+      x-pdf-section: 2.2.2 / Table 2
+    Success:
+      type: object
+      description: |
+        Returned by every successful POST.
+
+        Firmware **prior to 1.04** returns the bare string `"Tstat Command Processed"` on success instead
+        of this object.
+
+        Firmware **1.04.64 and earlier** reports `{"success": 0}` even when the request contained invalid
+        fields, and reports success when only some of several fields were valid.
+
+        Firmware **1.04.82 and later** may report the count of fields actually processed, so `success`
+        is not guaranteed to be 0. PDF section 2.7.2 states that a future release will return
+        `{"success": n}` where n is the number of valid fields processed.
+      properties:
+        success:
+          type: integer
+          minimum: 0
+          description: |
+            Always 0 on current firmware. Future firmware reports the number of valid fields processed,
+            so do not treat this as a fixed sentinel — only as "the request succeeded".
+          examples:
+            - 0
+      required:
+        - success
+    ErrorResponse:
+      type: object
+      description: |
+        Returned when the POST body is missing a required field or is otherwise unusable. The most
+        likely cause is an absent field in the request body.
+
+        PDF section 1.2 warns that error codes are likely to be added and refined, so treat the value as
+        an opaque negative code rather than testing for exactly -1.
+      properties:
+        error:
+          type: integer
+          description: Negative error code. -1 is the only one documented so far.
+          examples:
+            - -1
+      required:
+        - error
+  responses:
+    NotFound:
+      description: |
+        The URI is not implemented by this device.
+
+        The PDF documents two different failure shapes for an unknown URI: a 404 HTML page redirecting
+        back to the device home page (section 2.7.1) and `{"error_msg": "Invalid HTTP API"}`
+        (section 2.7.2). Both are declared, because a client must handle whichever it receives.
+
+        Which resources exist varies by model. Use `GET /sys/services` to discover the real set.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InvalidApiResponse'
+          examples:
+            json:
+              summary: JSON error body
+              value:
+                error_msg: Invalid HTTP API
+        text/html:
+          schema:
+            type: string
+            description: An HTML page redirecting to the device's home page.
+          examples:
+            html:
+              summary: HTML redirect page
+              value: <html><head><meta http-equiv="refresh" content="0;url=/"></head></html>
