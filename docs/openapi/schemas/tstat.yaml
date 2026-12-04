@@ -566,6 +566,9 @@ Dehumidifier:
       minimum: 20
       maximum: 90
       description: Target relative humidity as a percentage, 20 to 90.
+  required:
+    - mode
+    - setpoint
   x-pdf-section: "2.2.19 / Table 20"
 
 ExtDehumidifier:
@@ -587,6 +590,9 @@ ExtDehumidifier:
       minimum: 20
       maximum: 90
       description: Target relative humidity as a percentage, 20 to 90.
+  required:
+    - mode
+    - setpoint
   x-pdf-section: "2.2.20 / Table 21"
 
 TimeFormat:
@@ -603,21 +609,21 @@ TimeFormat:
     - format
   x-pdf-section: "2.2.21 / Table 22"
 
-AirBaffle:
+AirBaffleUpdate:
   type: object
-  description: External air baffle position.
+  description: |
+    Sets the external air baffle position. PDF Table 23, POST column.
+
+    PDF Table 23 also defines 2 (opened permanently), but that value is set by the radio bus only,
+    so it is deliberately absent here. See `AirBaffleState` for the readable form, which can report
+    all three values.
   properties:
     baffle_mode:
       type: integer
       enum:
         - 0
         - 1
-      description: |
-        0 = baffle closed, 1 = opened temporarily.
-
-        PDF Table 23 also defines 2 (opened permanently), but that value is set by the radio bus
-        only and this schema is used for both reading and writing, so the writable set is what is
-        modelled here. See `AirBaffleState` for the readable form.
+      description: 0 = baffle closed, 1 = opened temporarily.
   required:
     - baffle_mode
   x-pdf-section: "2.2.22 / Table 23"
@@ -627,7 +633,7 @@ AirBaffleState:
   description: |
     External air baffle position, as read. PDF Table 23.
 
-    Differs from `AirBaffle` only in allowing 2 (opened permanently), which the device can report
+    Differs from `AirBaffleUpdate` only in allowing 2 (opened permanently), which the device can report
     but which cannot be requested through this API.
   properties:
     baffle_mode:

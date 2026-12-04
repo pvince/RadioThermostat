@@ -1,0 +1,12 @@
+fix(spec): split AirBaffle, require dehumidifier fields, annotate gated ops
+
+The air baffle schema served both GET and POST. Split it into
+AirBaffleState (read) and AirBaffleUpdate (write) so the write schema
+can carry minProperties: 1 and a write-specific description.
+
+Tables 20 and 21 list mode and setpoint as the two writable fields, so
+both dehumidifier schemas now require them.
+
+The ten Task 7 operations carried x-device-models but no human-readable
+statement of which models support them. Every gated operation in the
+file now says so in its description.

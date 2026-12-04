@@ -323,7 +323,7 @@ paths:
     get:
       operationId: getTstatLock
       summary: Get panel lock mode
-      description: Reports whether and how the thermostat's front panel is locked. CT80 Revision B only.
+      description: Reports whether and how the thermostat's front panel is locked. CT80 Revision B only. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -340,7 +340,7 @@ paths:
     post:
       operationId: setTstatLock
       summary: Set panel lock mode
-      description: Locks the front panel. Mode 3 (utility lock) cannot be set here; it is radio-only.
+      description: Locks the front panel. Mode 3 (utility lock) cannot be set here; it is radio-only. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -366,7 +366,7 @@ paths:
     get:
       operationId: getSimpleMode
       summary: Get simple mode
-      description: Reports whether the thermostat is in standard or simplified mode.
+      description: Reports whether the thermostat is in standard or simplified mode. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -383,7 +383,7 @@ paths:
     post:
       operationId: setSimpleMode
       summary: Set simple mode
-      description: Switches the thermostat between its standard and simplified interfaces.
+      description: Switches the thermostat between its standard and simplified interfaces. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -409,7 +409,7 @@ paths:
     get:
       operationId: getSaveEnergy
       summary: Get save-energy configuration
-      description: Reports the save-energy mode, type and delta.
+      description: Reports the save-energy mode, type and delta. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -426,7 +426,7 @@ paths:
     post:
       operationId: setSaveEnergy
       summary: Set save-energy configuration
-      description: Configures save-energy behaviour. `delta` is only used when mode is 1 and type is 1.
+      description: Configures save-energy behaviour. `delta` is only used when mode is 1 and type is 1. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -452,7 +452,7 @@ paths:
     get:
       operationId: getTempSwing
       summary: Get temperature swing
-      description: Reports how far the room may drift from target before the HVAC cycles.
+      description: Reports how far the room may drift from target before the HVAC cycles. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -469,7 +469,7 @@ paths:
     post:
       operationId: setTempSwing
       summary: Set temperature swing
-      description: Sets the temperature swing, 0.5 to 3.0 °F in 0.5-degree steps.
+      description: Sets the temperature swing, 0.5 to 3.0 °F in 0.5-degree steps. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -498,6 +498,7 @@ paths:
       description: |
         Reports the configured backlight intensity. Returns the last-set value even when the light is
         off, so a non-zero value does not imply the light is on.
+        Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -514,7 +515,7 @@ paths:
     post:
       operationId: setNightLight
       summary: Set night light intensity
-      description: Sets the display backlight intensity.
+      description: Sets the display backlight intensity. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -540,7 +541,7 @@ paths:
     get:
       operationId: getHeatDifferential
       summary: Get heating temperature differential
-      description: Reports the temperature differential used for heating.
+      description: Reports the temperature differential used for heating. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -557,7 +558,7 @@ paths:
     post:
       operationId: setHeatDifferential
       summary: Set heating temperature differential
-      description: Sets the heating differential, 2.0 to 6.0 °F in 1.0-degree steps.
+      description: Sets the heating differential, 2.0 to 6.0 °F in 1.0-degree steps. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -583,7 +584,7 @@ paths:
     get:
       operationId: getCoolDifferential
       summary: Get cooling temperature differential
-      description: Reports the temperature differential used for cooling.
+      description: Reports the temperature differential used for cooling. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -600,7 +601,7 @@ paths:
     post:
       operationId: setCoolDifferential
       summary: Set cooling temperature differential
-      description: Sets the cooling differential, 2.0 to 6.0 °F in 1.0-degree steps.
+      description: Sets the cooling differential, 2.0 to 6.0 °F in 1.0-degree steps. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -626,7 +627,7 @@ paths:
     get:
       operationId: getStageDelay
       summary: Get HVAC stage delay
-      description: Reports the delay between HVAC stages.
+      description: Reports the delay between HVAC stages. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -643,7 +644,7 @@ paths:
     post:
       operationId: setStageDelay
       summary: Set HVAC stage delay
-      description: Sets the delay between HVAC stages, 0 to 60 minutes.
+      description: Sets the delay between HVAC stages, 0 to 60 minutes. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -669,7 +670,7 @@ paths:
     get:
       operationId: getFanCirculationTime
       summary: Get fan circulation time
-      description: Reports how long the fan runs per circulation cycle.
+      description: Reports how long the fan runs per circulation cycle. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -686,7 +687,7 @@ paths:
     post:
       operationId: setFanCirculationTime
       summary: Set fan circulation time
-      description: Sets the fan circulation time, 1 to 9 minutes.
+      description: Sets the fan circulation time, 1 to 9 minutes. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -712,7 +713,7 @@ paths:
     get:
       operationId: getHumidity
       summary: Get current humidity
-      description: Reports the current measured relative humidity.
+      description: Reports the current measured relative humidity. Available on CT80 Revision A and Revision B, but not on CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -731,7 +732,7 @@ paths:
     get:
       operationId: getHumidifierSetpoint
       summary: Get humidifier setpoint
-      description: Reports the humidifier target relative humidity.
+      description: Reports the humidifier target relative humidity. Available on CT80 Revision A and Revision B, but not on CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -749,7 +750,7 @@ paths:
     post:
       operationId: setHumidifierSetpoint
       summary: Set humidifier setpoint
-      description: Sets the humidifier target relative humidity, 0 to 100 percent.
+      description: Sets the humidifier target relative humidity, 0 to 100 percent. Available on CT80 Revision A and Revision B, but not on CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -776,7 +777,7 @@ paths:
     get:
       operationId: getHumidifier
       summary: Get humidifier mode
-      description: Reports how the humidifier runs.
+      description: Reports how the humidifier runs. Available on CT80 Revision A and Revision B, but not on CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -794,7 +795,7 @@ paths:
     post:
       operationId: setHumidifier
       summary: Set humidifier mode
-      description: Sets how the humidifier runs.
+      description: Sets how the humidifier runs. Available on CT80 Revision A and Revision B, but not on CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -821,7 +822,7 @@ paths:
     get:
       operationId: getDehumidifier
       summary: Get dehumidifier configuration
-      description: Reports the built-in dehumidifier mode and setpoint.
+      description: Reports the built-in dehumidifier mode and setpoint. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -838,7 +839,7 @@ paths:
     post:
       operationId: setDehumidifier
       summary: Set dehumidifier configuration
-      description: Sets the built-in dehumidifier mode and setpoint.
+      description: Sets the built-in dehumidifier mode and setpoint. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -864,7 +865,7 @@ paths:
     get:
       operationId: getExtDehumidifier
       summary: Get external dehumidifier configuration
-      description: Reports the external dehumidifier mode and setpoint.
+      description: Reports the external dehumidifier mode and setpoint. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -881,7 +882,7 @@ paths:
     post:
       operationId: setExtDehumidifier
       summary: Set external dehumidifier configuration
-      description: Sets the external dehumidifier mode and setpoint.
+      description: Sets the external dehumidifier mode and setpoint. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -907,7 +908,7 @@ paths:
     get:
       operationId: getTimeFormat
       summary: Get clock display format
-      description: Reports the clock display format.
+      description: Reports the clock display format. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -924,7 +925,7 @@ paths:
     post:
       operationId: setTimeFormat
       summary: Set clock display format
-      description: Sets the clock display format to 12-hour or 24-hour.
+      description: Sets the clock display format to 12-hour or 24-hour. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -950,7 +951,7 @@ paths:
     get:
       operationId: getAirBaffle
       summary: Get external air baffle mode
-      description: Reports the external air baffle position.
+      description: Reports the external air baffle position. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       responses:
@@ -967,7 +968,7 @@ paths:
     post:
       operationId: setAirBaffle
       summary: Set external air baffle mode
-      description: Sets the external air baffle position.
+      description: Sets the external air baffle position. Available on CT80 Revision B only; not on Revision A or CT-30-based hardware.
       tags:
         - Thermostat
       requestBody:
@@ -975,7 +976,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AirBaffle'
+              $ref: '#/components/schemas/AirBaffleUpdate'
       responses:
         '200':
           description: |
@@ -1698,6 +1699,9 @@ components:
           minimum: 20
           maximum: 90
           description: Target relative humidity as a percentage, 20 to 90.
+      required:
+        - mode
+        - setpoint
       x-pdf-section: 2.2.19 / Table 20
     ExtDehumidifier:
       type: object
@@ -1718,6 +1722,9 @@ components:
           minimum: 20
           maximum: 90
           description: Target relative humidity as a percentage, 20 to 90.
+      required:
+        - mode
+        - setpoint
       x-pdf-section: 2.2.20 / Table 21
     TimeFormat:
       type: object
@@ -1737,7 +1744,7 @@ components:
       description: |
         External air baffle position, as read. PDF Table 23.
 
-        Differs from `AirBaffle` only in allowing 2 (opened permanently), which the device can report
+        Differs from `AirBaffleUpdate` only in allowing 2 (opened permanently), which the device can report
         but which cannot be requested through this API.
       properties:
         baffle_mode:
@@ -1750,21 +1757,21 @@ components:
       required:
         - baffle_mode
       x-pdf-section: 2.2.22 / Table 23
-    AirBaffle:
+    AirBaffleUpdate:
       type: object
-      description: External air baffle position.
+      description: |
+        Sets the external air baffle position. PDF Table 23, POST column.
+
+        PDF Table 23 also defines 2 (opened permanently), but that value is set by the radio bus only,
+        so it is deliberately absent here. See `AirBaffleState` for the readable form, which can report
+        all three values.
       properties:
         baffle_mode:
           type: integer
           enum:
             - 0
             - 1
-          description: |
-            0 = baffle closed, 1 = opened temporarily.
-
-            PDF Table 23 also defines 2 (opened permanently), but that value is set by the radio bus
-            only and this schema is used for both reading and writing, so the writable set is what is
-            modelled here. See `AirBaffleState` for the readable form.
+          description: 0 = baffle closed, 1 = opened temporarily.
       required:
         - baffle_mode
       x-pdf-section: 2.2.22 / Table 23
