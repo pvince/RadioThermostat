@@ -265,6 +265,17 @@ Success:
   required:
     - success
 
+PostResult:
+  description: |
+    The result of any POST: either `{"success": n}` or `{"error": -1}`.
+
+    PDF section 2.7.2 states that **all** operations return these common success/error messages, so
+    every POST in this API uses this union. The device does not signal a rejected POST with an HTTP
+    status ? a client must inspect the body.
+  oneOf:
+    - $ref: "#/Success"
+    - $ref: "#/ErrorResponse"
+
 ErrorResponse:
   type: object
   description: |
@@ -869,9 +880,7 @@ TstatUpdate:
         content:
           application/json:
             schema:
-              oneOf:
-                - $ref: "../schemas/responses.yaml#/Success"
-                - $ref: "../schemas/responses.yaml#/ErrorResponse"
+              $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
 ```
@@ -972,6 +981,7 @@ LedUpdate:
 
 UmaUpdate:
   type: object
+  minProperties: 1
   description: |
     Writes to the User Messaging Area. PDF Table 6. CT80 only.
 
@@ -991,11 +1001,16 @@ UmaUpdate:
       enum:
         - 0
         - 2
-      description: 0 = disabled, 2 = enabled.
+      description: |
+        0 = disabled, 2 = enabled.
+
+        PDF Table 7 states this field controls both the UMA and the PMA, even though only Table 7
+        lists it. Setting `message` turns the area on regardless of this value.
   x-pdf-section: "2.2.6 / Table 6"
 
 PmaUpdate:
   type: object
+  minProperties: 1
   description: |
     Writes to the Price Messaging Area. PDF Table 7.
 
@@ -1117,7 +1132,7 @@ RemoteTempUpdate:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/uma:
   post:
@@ -1141,7 +1156,7 @@ RemoteTempUpdate:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/pma:
   post:
@@ -1165,7 +1180,7 @@ RemoteTempUpdate:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/remote_temp:
   get:
@@ -1201,7 +1216,7 @@ RemoteTempUpdate:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 ```
 
 - [ ] **Step 3: Wire the new paths into the root document**
@@ -1424,7 +1439,7 @@ TempDifferential:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/simple_mode:
   get:
@@ -1458,7 +1473,7 @@ TempDifferential:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/save_energy:
   get:
@@ -1492,7 +1507,7 @@ TempDifferential:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/tswing:
   get:
@@ -1526,7 +1541,7 @@ TempDifferential:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/night_light:
   get:
@@ -1562,7 +1577,7 @@ TempDifferential:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/heat:
   get:
@@ -1596,7 +1611,7 @@ TempDifferential:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/cool:
   get:
@@ -1630,7 +1645,7 @@ TempDifferential:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 ```
 
 - [ ] **Step 3: Wire the new paths into the root document**
@@ -1880,7 +1895,7 @@ AirBaffle:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/fan_ctime:
   get:
@@ -1914,7 +1929,7 @@ AirBaffle:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/humidity:
   get:
@@ -1966,7 +1981,7 @@ AirBaffle:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/humidifier:
   get:
@@ -2000,7 +2015,7 @@ AirBaffle:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/dehumidifier:
   get:
@@ -2034,7 +2049,7 @@ AirBaffle:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/ext_dehumidifier:
   get:
@@ -2068,7 +2083,7 @@ AirBaffle:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/time/format:
   get:
@@ -2102,7 +2117,7 @@ AirBaffle:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /tstat/air_baffle:
   get:
@@ -2138,7 +2153,7 @@ AirBaffle:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 ```
 
 - [ ] **Step 3: Wire the new paths into the root document**
@@ -2529,7 +2544,7 @@ WeekProgram:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 ```
 
 - [ ] **Step 3: Wire both paths into the root document**
@@ -2988,7 +3003,7 @@ SystemInfoDeprecated:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /sys/command:
   post:
@@ -3012,7 +3027,7 @@ SystemInfoDeprecated:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /sys/mode:
   get:
@@ -3048,7 +3063,7 @@ SystemInfoDeprecated:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /sys/network:
   get:
@@ -3290,7 +3305,7 @@ CloudAuthkey:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /cloud/url:
   get:
@@ -3326,7 +3341,7 @@ CloudAuthkey:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 
 /cloud/authkey:
   get:
@@ -3362,7 +3377,7 @@ CloudAuthkey:
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
 ```
 
 - [ ] **Step 3: Wire the new paths into the root document**
