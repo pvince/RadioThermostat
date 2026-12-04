@@ -24,6 +24,17 @@ Success:
   required:
     - success
 
+PostResult:
+  description: |
+    The result of any POST: either `{"success": n}` or `{"error": -1}`.
+
+    PDF section 2.7.2 states that **all** operations return these common success/error messages, so
+    every POST in this API uses this union. The device does not signal a rejected POST with an HTTP
+    status — a client must inspect the body.
+  oneOf:
+    - $ref: "#/Success"
+    - $ref: "#/ErrorResponse"
+
 ErrorResponse:
   type: object
   description: |

@@ -48,9 +48,7 @@
         content:
           application/json:
             schema:
-              oneOf:
-                - $ref: "../schemas/responses.yaml#/Success"
-                - $ref: "../schemas/responses.yaml#/ErrorResponse"
+              $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
 
@@ -110,11 +108,13 @@
             $ref: "../schemas/tstat.yaml#/LedUpdate"
     responses:
       "200":
-        description: LED updated.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
 
@@ -136,11 +136,13 @@
             $ref: "../schemas/tstat.yaml#/UmaUpdate"
     responses:
       "200":
-        description: Message written.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
 
@@ -162,11 +164,13 @@
             $ref: "../schemas/tstat.yaml#/PmaUpdate"
     responses:
       "200":
-        description: Message written.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
 
@@ -202,10 +206,12 @@
             $ref: "../schemas/tstat.yaml#/RemoteTempUpdate"
     responses:
       "200":
-        description: Configuration updated.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
+              $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"

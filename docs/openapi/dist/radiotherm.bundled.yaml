@@ -158,9 +158,7 @@ paths:
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: '#/components/schemas/Success'
-                  - $ref: '#/components/schemas/ErrorResponse'
+                $ref: '#/components/schemas/PostResult'
         '404':
           $ref: '#/components/responses/NotFound'
   /tstat/version:
@@ -217,11 +215,13 @@ paths:
               $ref: '#/components/schemas/LedUpdate'
       responses:
         '200':
-          description: LED updated.
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Success'
+                $ref: '#/components/schemas/PostResult'
         '404':
           $ref: '#/components/responses/NotFound'
   /tstat/uma:
@@ -242,11 +242,13 @@ paths:
               $ref: '#/components/schemas/UmaUpdate'
       responses:
         '200':
-          description: Message written.
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Success'
+                $ref: '#/components/schemas/PostResult'
         '404':
           $ref: '#/components/responses/NotFound'
   /tstat/pma:
@@ -267,11 +269,13 @@ paths:
               $ref: '#/components/schemas/PmaUpdate'
       responses:
         '200':
-          description: Message written.
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Success'
+                $ref: '#/components/schemas/PostResult'
         '404':
           $ref: '#/components/responses/NotFound'
   /tstat/remote_temp:
@@ -306,11 +310,13 @@ paths:
               $ref: '#/components/schemas/RemoteTempUpdate'
       responses:
         '200':
-          description: Configuration updated.
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Success'
+                $ref: '#/components/schemas/PostResult'
         '404':
           $ref: '#/components/responses/NotFound'
 components:
@@ -663,6 +669,16 @@ components:
             - -1
       required:
         - error
+    PostResult:
+      description: |
+        The result of any POST: either `{"success": n}` or `{"error": -1}`.
+
+        PDF section 2.7.2 states that **all** operations return these common success/error messages, so
+        every POST in this API uses this union. The device does not signal a rejected POST with an HTTP
+        status — a client must inspect the body.
+      oneOf:
+        - $ref: '#/components/schemas/Success'
+        - $ref: '#/components/schemas/ErrorResponse'
     ApiVersion:
       type: object
       description: The thermostat API version implemented by this device. PDF Table 1.
@@ -710,6 +726,7 @@ components:
       x-pdf-section: 2.2.5 / Table 5
     UmaUpdate:
       type: object
+      minProperties: 1
       description: |
         Writes to the User Messaging Area. PDF Table 6. CT80 only.
 
@@ -729,10 +746,15 @@ components:
           enum:
             - 0
             - 2
-          description: 0 = disabled, 2 = enabled.
+          description: |
+            0 = disabled, 2 = enabled.
+
+            PDF Table 7 states this field controls both the UMA and the PMA, even though only Table 7
+            lists it. Setting `message` turns the area on regardless of this value.
       x-pdf-section: 2.2.6 / Table 6
     PmaUpdate:
       type: object
+      minProperties: 1
       description: |
         Writes to the Price Messaging Area. PDF Table 7.
 

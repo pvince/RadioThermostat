@@ -248,6 +248,7 @@ LedUpdate:
 
 UmaUpdate:
   type: object
+  minProperties: 1
   description: |
     Writes to the User Messaging Area. PDF Table 6. CT80 only.
 
@@ -267,11 +268,16 @@ UmaUpdate:
       enum:
         - 0
         - 2
-      description: 0 = disabled, 2 = enabled.
+      description: |
+        0 = disabled, 2 = enabled.
+
+        PDF Table 7 states this field controls both the UMA and the PMA, even though only Table 7
+        lists it. Setting `message` turns the area on regardless of this value.
   x-pdf-section: "2.2.6 / Table 6"
 
 PmaUpdate:
   type: object
+  minProperties: 1
   description: |
     Writes to the Price Messaging Area. PDF Table 7.
 
