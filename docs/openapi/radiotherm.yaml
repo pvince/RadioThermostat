@@ -113,4 +113,6 @@ tags:
 
 security: []
 
-paths: {}
+paths:
+  /tstat:
+    $ref: "./paths/tstat.yaml#/~1tstat"

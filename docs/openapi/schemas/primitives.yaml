@@ -125,3 +125,19 @@ HttpdHandlers:
           - 1
         description: 1 if POST is allowed.
     items: false
+
+ProgramMode:
+  type: integer
+  enum:
+    - 0
+    - 1
+    - 2
+    - 3
+  description: |
+    Active program: 0 = Program A, 1 = Program B, 2 = Vacation, 3 = Holiday.
+
+    A value of `-1` means the device failed to read the mode. Treat it as a failure, not as a
+    program. `-1` is not a member of the enum.
+
+    Not available on CT-30-based hardware, and not on CT80 Revision A.
+  x-sentinel: -1

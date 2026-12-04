@@ -1,0 +1,53 @@
+/tstat:
+  get:
+    operationId: getTstat
+    summary: Get current thermostat state
+    description: |
+      Returns the current state of the thermostat: room temperature, modes, setpoints, HVAC state
+      and clock. This is the resource a client polls.
+
+      Individual fields may be absent or report `-1` if the device could not read them.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: The current state. Fields are individually optional.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/TstatState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: updateTstat
+    summary: Update thermostat state
+    description: |
+      Applies a partial update. Send any subset of the writable fields; at least one is required.
+
+      **`t_heat` implies HEAT and `t_cool` implies COOL.** The device switches operating mode to
+      match. Use `it_heat`/`it_cool` to set a setpoint without changing mode.
+
+      **Setting `time` clears `hold`.**
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/TstatUpdate"
+    responses:
+      "200":
+        description: Update applied.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/Success"
+      "400":
+        description: No usable field was supplied.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/ErrorResponse"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"

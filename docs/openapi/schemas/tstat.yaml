@@ -1,0 +1,196 @@
+TstatState:
+  type: object
+  description: |
+    Current state of the thermostat, as returned by `GET /tstat`. PDF Table 2.
+
+    No field is required. The PDF's own error example is
+    `{"tmode": -1, "fmode": 2, "temp": -1, "hold": 1}`, so a field may be absent or may be `-1`.
+  properties:
+    temp:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Current room temperature.
+    tmode:
+      allOf:
+        - $ref: "./primitives.yaml#/Tmode"
+      description: Current operating mode.
+    fmode:
+      allOf:
+        - $ref: "./primitives.yaml#/Fmode"
+      description: Current fan mode.
+    override:
+      type: integer
+      enum:
+        - 0
+        - 1
+      description: |
+        1 when a temporary target override is active, 0 otherwise.
+
+        On CT-30-based hardware this reads 0 even when an override is active. That is a firmware
+        defect described in PDF Table 32, not a client error.
+      x-sentinel: -1
+    hold:
+      allOf:
+        - $ref: "./primitives.yaml#/EnabledFlag"
+      description: 1 when hold is enabled. Setting the device time clears this.
+    t_heat:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: |
+        Target heat setpoint.
+
+        Some firmware flavours store the absolute target rather than the temporary target when this
+        is POSTed. `t_type_post` reports which. That behaviour is deprecated.
+    t_cool:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: |
+        Target cool setpoint.
+
+        Some firmware flavours store the absolute target rather than the temporary target when this
+        is POSTed. `t_type_post` reports which. That behaviour is deprecated.
+    it_heat:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Temporary target heat setpoint that does not change the operating mode.
+    it_cool:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Temporary target cool setpoint that does not change the operating mode.
+    a_heat:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Absolute target heat setpoint.
+    a_cool:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Absolute target cool setpoint.
+    a_mode:
+      type: integer
+      enum:
+        - 0
+        - 1
+      description: 0 disables absolute target temperature mode, 1 enables it.
+    t_type_post:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+      deprecated: true
+      description: |
+        0 = POSTing `t_heat`/`t_cool` sets the temporary target, 1 = it sets the absolute target,
+        2 = unknown.
+
+        Deprecated in PDF section 2.4 and will be removed. Do not build new logic on it.
+    tstate:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+      description: |
+        HVAC operating state: 0 = OFF, 1 = HEAT, 2 = COOL. May be unavailable on some models.
+      x-sentinel: -1
+    fstate:
+      type: integer
+      enum:
+        - 0
+        - 1
+      description: Fan operating state, 0 = OFF, 1 = ON. Only reported by CT-30-based units.
+      x-sentinel: -1
+    time:
+      allOf:
+        - $ref: "./primitives.yaml#/TimeOfDay"
+      description: The thermostat's internal clock.
+    program_mode:
+      allOf:
+        - $ref: "./primitives.yaml#/ProgramMode"
+      description: Active program.
+    ttarget:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+      description: |
+        The target the thermostat is currently driving toward: 0 = Off, 1 = Heat, 2 = Cool. In AUTO
+        mode this reports which of the two it picked.
+
+        Unavailable on CT-30-based hardware and on CT80 Revision A.
+      x-sentinel: -1
+  x-pdf-section: "2.2.2 / Table 2"
+
+TstatUpdate:
+  type: object
+  minProperties: 1
+  description: |
+    A partial update to the thermostat. PDF Table 2, POST column.
+
+    Send any subset of these fields. `minProperties: 1` forbids an empty body; every other
+    combination is accepted by the device, though only some are meaningful.
+
+    Common bodies:
+
+    - `{"tmode": 1, "t_heat": 72}` — switch to HEAT and set the target.
+    - `{"hold": 1}` — enable hold without touching the setpoint.
+    - `{"it_heat": 70}` — set the heat target on a non-HEAT unit without changing mode.
+    - `{"time": {"day": 0, "hour": 14, "minute": 30}}` — set the clock; **this clears `hold`**.
+  properties:
+    tmode:
+      allOf:
+        - $ref: "./primitives.yaml#/Tmode"
+      description: Set the operating mode.
+    fmode:
+      allOf:
+        - $ref: "./primitives.yaml#/Fmode"
+      description: Set the fan mode.
+    hold:
+      allOf:
+        - $ref: "./primitives.yaml#/EnabledFlag"
+      description: Enable or disable hold.
+    t_heat:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Set the heat target. **Switches the thermostat to HEAT.**
+      x-implies-tmode: 1
+    t_cool:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Set the cool target. **Switches the thermostat to COOL.**
+      x-implies-tmode: 2
+    it_heat:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Set the heat target without changing the operating mode.
+    it_cool:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Set the cool target without changing the operating mode.
+    a_heat:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Set the absolute heat target.
+    a_cool:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Set the absolute cool target.
+    a_mode:
+      type: integer
+      enum:
+        - 0
+        - 1
+      description: Disable (0) or enable (1) absolute target temperature mode.
+    time:
+      allOf:
+        - $ref: "./primitives.yaml#/TimeOfDay"
+      description: |
+        Set the thermostat's clock.
+
+        **This clears `hold`.** That is firmware behaviour, not a client mistake. Re-send `hold`
+        after setting the time if you need it to stay on.
+    program_mode:
+      allOf:
+        - $ref: "./primitives.yaml#/ProgramMode"
+      description: Set the active program.
+  x-pdf-section: "2.2.2 / Table 2"
