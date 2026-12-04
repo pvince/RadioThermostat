@@ -232,6 +232,8 @@
               $ref: "../schemas/tstat.yaml#/ThermostatLock"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
   post:
     operationId: setTstatLock
     summary: Set panel lock mode
@@ -243,7 +245,7 @@
       content:
         application/json:
           schema:
-            $ref: "../schemas/tstat.yaml#/ThermostatLock"
+            $ref: "../schemas/tstat.yaml#/ThermostatLockUpdate"
     responses:
       "200":
         description: |
@@ -255,6 +257,8 @@
               $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
 
 /tstat/simple_mode:
   get:
@@ -272,6 +276,8 @@
               $ref: "../schemas/tstat.yaml#/SimpleMode"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
   post:
     operationId: setSimpleMode
     summary: Set simple mode
@@ -295,6 +301,8 @@
               $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
 
 /tstat/save_energy:
   get:
@@ -312,6 +320,8 @@
               $ref: "../schemas/tstat.yaml#/SaveEnergy"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
   post:
     operationId: setSaveEnergy
     summary: Set save-energy configuration
@@ -335,6 +345,8 @@
               $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
 
 /tstat/tswing:
   get:
@@ -352,6 +364,8 @@
               $ref: "../schemas/tstat.yaml#/TempSwing"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
   post:
     operationId: setTempSwing
     summary: Set temperature swing
@@ -375,6 +389,8 @@
               $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
 
 /tstat/night_light:
   get:
@@ -394,6 +410,8 @@
               $ref: "../schemas/tstat.yaml#/NightLight"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
   post:
     operationId: setNightLight
     summary: Set night light intensity
@@ -417,6 +435,8 @@
               $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
 
 /tstat/heat:
   get:
@@ -434,6 +454,8 @@
               $ref: "../schemas/tstat.yaml#/TempDifferential"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
   post:
     operationId: setHeatDifferential
     summary: Set heating temperature differential
@@ -457,6 +479,8 @@
               $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
 
 /tstat/cool:
   get:
@@ -474,6 +498,8 @@
               $ref: "../schemas/tstat.yaml#/TempDifferential"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
   post:
     operationId: setCoolDifferential
     summary: Set cooling temperature differential
@@ -497,3 +523,5 @@
               $ref: "../schemas/responses.yaml#/PostResult"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+    x-device-models:
+      - CT80RevB
