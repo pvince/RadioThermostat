@@ -643,11 +643,11 @@ TstatState:
       description: Current fan mode.
     override:
       type: integer
-      enum:
-        - 0
-        - 1
       description: |
         1 when a temporary target override is active, 0 otherwise.
+
+        Firmware prior to 1.04 may report **any non-zero value** while an override is active, so
+        test for non-zero rather than equality with 1.
 
         On CT-30-based hardware this reads 0 even when an override is active. That is a firmware
         defect described in PDF Table 32, not a client error.
@@ -693,7 +693,10 @@ TstatState:
       enum:
         - 0
         - 1
-      description: 0 disables absolute target temperature mode, 1 enables it.
+      description: |
+        0 disables absolute target temperature mode, 1 enables it.
+
+        Read-only. PDF Table 2 marks this GET-only; it cannot be set through `POST /tstat`.
     t_type_post:
       type: integer
       enum:
@@ -798,12 +801,6 @@ TstatUpdate:
       allOf:
         - $ref: "./primitives.yaml#/Temperature"
       description: Set the absolute cool target.
-    a_mode:
-      type: integer
-      enum:
-        - 0
-        - 1
-      description: Disable (0) or enable (1) absolute target temperature mode.
     time:
       allOf:
         - $ref: "./primitives.yaml#/TimeOfDay"
@@ -862,17 +859,19 @@ TstatUpdate:
             $ref: "../schemas/tstat.yaml#/TstatUpdate"
     responses:
       "200":
-        description: Update applied.
+        description: |
+          Update applied, **or rejected**.
+
+          The PDF documents no HTTP status for a failed POST ? only the response *body* changes to
+          `{"error": -1}` (section 2.7.2), and even that is described as future-firmware behaviour.
+          The only status the PDF names anywhere is 404 for an unknown URI. So a client must inspect
+          the body rather than the status code.
         content:
           application/json:
             schema:
-              $ref: "../schemas/responses.yaml#/Success"
-      "400":
-        description: No usable field was supplied.
-        content:
-          application/json:
-            schema:
-              $ref: "../schemas/responses.yaml#/ErrorResponse"
+              oneOf:
+                - $ref: "../schemas/responses.yaml#/Success"
+                - $ref: "../schemas/responses.yaml#/ErrorResponse"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
 ```

@@ -1,0 +1,2 @@
+# The bundled spec is committed, but git's autocrlf would rewrite it.
+docs/openapi/dist/*.yaml -text
