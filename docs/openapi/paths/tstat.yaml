@@ -53,3 +53,159 @@
                 - $ref: "../schemas/responses.yaml#/ErrorResponse"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/version:
+  get:
+    operationId: getTstatVersion
+    summary: Get thermostat API version
+    description: Integer thermostat API version. This specification describes version 100.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: The thermostat API version.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/ApiVersion"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/model:
+  get:
+    operationId: getTstatModel
+    summary: Get thermostat model and firmware version
+    description: |
+      Model number and thermostat firmware version, for example `{"model":"CT80 V2.14T"}`.
+
+      The thermostat firmware version is distinct from the WiFi module firmware reported by `/sys`.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: The model string.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/ThermostatModel"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/led:
+  post:
+    operationId: setTstatLed
+    summary: Set the energy LED
+    description: |
+      Sets the colour of the energy LED. The LED state is volatile and may be overwritten by the
+      thermostat itself.
+
+      There is no GET; the LED cannot be read through this API.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/LedUpdate"
+    responses:
+      "200":
+        description: LED updated.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/Success"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/uma:
+  post:
+    operationId: setTstatUma
+    summary: Write to the User Messaging Area
+    description: |
+      Displays a message on the User Messaging Area. CT80 only.
+
+      Writing a message enables the UMA regardless of `mode`.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/UmaUpdate"
+    responses:
+      "200":
+        description: Message written.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/Success"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/pma:
+  post:
+    operationId: setTstatPma
+    summary: Write to the Price Messaging Area
+    description: |
+      Displays numeric text on the Price Messaging Area.
+
+      Writing a message enables the PMA regardless of `mode`. The PMA can only display numbers.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/PmaUpdate"
+    responses:
+      "200":
+        description: Message written.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/Success"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/remote_temp:
+  get:
+    operationId: getRemoteTemp
+    summary: Get remote temperature configuration
+    description: Reports whether remote temperature mode is enabled.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Current remote temperature configuration.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/RemoteTempState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setRemoteTemp
+    summary: Set remote temperature or disable remote temperature mode
+    description: |
+      POSTing `rem_temp` sets the remote temperature **and enables remote temperature mode**.
+      POSTing `{"rem_mode": 0}` disables it.
+    tags:
+      - Thermostat
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/tstat.yaml#/RemoteTempUpdate"
+    responses:
+      "200":
+        description: Configuration updated.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/Success"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"

@@ -163,6 +163,156 @@ paths:
                   - $ref: '#/components/schemas/ErrorResponse'
         '404':
           $ref: '#/components/responses/NotFound'
+  /tstat/version:
+    get:
+      operationId: getTstatVersion
+      summary: Get thermostat API version
+      description: Integer thermostat API version. This specification describes version 100.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: The thermostat API version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiVersion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/model:
+    get:
+      operationId: getTstatModel
+      summary: Get thermostat model and firmware version
+      description: |
+        Model number and thermostat firmware version, for example `{"model":"CT80 V2.14T"}`.
+
+        The thermostat firmware version is distinct from the WiFi module firmware reported by `/sys`.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: The model string.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThermostatModel'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/led:
+    post:
+      operationId: setTstatLed
+      summary: Set the energy LED
+      description: |
+        Sets the colour of the energy LED. The LED state is volatile and may be overwritten by the
+        thermostat itself.
+
+        There is no GET; the LED cannot be read through this API.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LedUpdate'
+      responses:
+        '200':
+          description: LED updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/uma:
+    post:
+      operationId: setTstatUma
+      summary: Write to the User Messaging Area
+      description: |
+        Displays a message on the User Messaging Area. CT80 only.
+
+        Writing a message enables the UMA regardless of `mode`.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UmaUpdate'
+      responses:
+        '200':
+          description: Message written.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/pma:
+    post:
+      operationId: setTstatPma
+      summary: Write to the Price Messaging Area
+      description: |
+        Displays numeric text on the Price Messaging Area.
+
+        Writing a message enables the PMA regardless of `mode`. The PMA can only display numbers.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PmaUpdate'
+      responses:
+        '200':
+          description: Message written.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/remote_temp:
+    get:
+      operationId: getRemoteTemp
+      summary: Get remote temperature configuration
+      description: Reports whether remote temperature mode is enabled.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Current remote temperature configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RemoteTempState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setRemoteTemp
+      summary: Set remote temperature or disable remote temperature mode
+      description: |
+        POSTing `rem_temp` sets the remote temperature **and enables remote temperature mode**.
+        POSTing `{"rem_mode": 0}` disables it.
+      tags:
+        - Thermostat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemoteTempUpdate'
+      responses:
+        '200':
+          description: Configuration updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   schemas:
     Temperature:
@@ -513,6 +663,134 @@ components:
             - -1
       required:
         - error
+    ApiVersion:
+      type: object
+      description: The thermostat API version implemented by this device. PDF Table 1.
+      properties:
+        version:
+          type: integer
+          description: Integer version number. PDF version 1.3 describes version 100.
+      required:
+        - version
+      x-pdf-section: 2.2.1 / Table 1
+    ThermostatModel:
+      type: object
+      description: |
+        Model number and thermostat firmware version. PDF Table 4.
+
+        Distinct from the WiFi module's firmware, which `/sys` reports. Use both, plus `/tstat/version`
+        and `/sys`'s `api_version`, to decide which features a unit supports.
+      properties:
+        model:
+          type: string
+          description: Model and firmware version.
+          examples:
+            - CT80 V2.14T
+      required:
+        - model
+      x-pdf-section: 2.2.4 / Table 4
+    LedUpdate:
+      type: object
+      description: |
+        Controls the energy LED. PDF Table 5. POST only — the LED cannot be read through this API.
+
+        The LED state is volatile: it changes when the device or WiFi module reboots, or when the
+        thermostat itself updates it to show energy status.
+      properties:
+        energy_led:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+            - 4
+          description: 0 = Off, 1 = Green, 2 = Yellow, 4 = Red.
+      required:
+        - energy_led
+      x-pdf-section: 2.2.5 / Table 5
+    UmaUpdate:
+      type: object
+      description: |
+        Writes to the User Messaging Area. PDF Table 6. CT80 only.
+
+        Writing a message turns the UMA on automatically, whatever `mode` says.
+      properties:
+        line:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: Line number to write to.
+        message:
+          type: string
+          description: Text to display.
+        mode:
+          type: integer
+          enum:
+            - 0
+            - 2
+          description: 0 = disabled, 2 = enabled.
+      x-pdf-section: 2.2.6 / Table 6
+    PmaUpdate:
+      type: object
+      description: |
+        Writes to the Price Messaging Area. PDF Table 7.
+
+        Writing a message turns the PMA on automatically, whatever `mode` says. The PMA can only
+        display numbers.
+      properties:
+        line:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+          description: Line number to write to.
+        message:
+          type: string
+          description: Numeric text to display.
+        mode:
+          type: integer
+          enum:
+            - 0
+            - 2
+          description: 0 = disabled, 2 = enabled.
+      x-pdf-section: 2.2.6 / Table 7
+    RemoteTempState:
+      type: object
+      description: |
+        Current remote temperature configuration. PDF Table 8.
+
+        When remote temperature mode is on, `rem_temp` replaces the local sensor reading as the
+        thermostat's ambient temperature.
+      properties:
+        rem_mode:
+          allOf:
+            - $ref: '#/components/schemas/EnabledFlag'
+          description: 1 when remote temperature mode is enabled.
+      x-pdf-section: 2.2.7 / Table 8
+    RemoteTempUpdate:
+      type: object
+      minProperties: 1
+      description: |
+        Sets the remote temperature, or disables remote temperature mode. PDF Table 8.
+
+        POSTing `rem_temp` **automatically enables** remote temperature mode; `rem_mode` becomes 1
+        without being asked. The only accepted value for `rem_mode` on POST is 0.
+      properties:
+        rem_mode:
+          type: integer
+          enum:
+            - 0
+          description: The only writable value. 0 disables remote temperature mode.
+        rem_temp:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: |
+            Remote temperature in degrees Fahrenheit. Replaces the local sensor reading. Sending this
+            enables remote temperature mode.
+      x-pdf-section: 2.2.7 / Table 8
   responses:
     NotFound:
       description: |

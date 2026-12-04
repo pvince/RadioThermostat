@@ -116,3 +116,15 @@ security: []
 paths:
   /tstat:
     $ref: "./paths/tstat.yaml#/~1tstat"
+  /tstat/version:
+    $ref: "./paths/tstat.yaml#/~1tstat~1version"
+  /tstat/model:
+    $ref: "./paths/tstat.yaml#/~1tstat~1model"
+  /tstat/led:
+    $ref: "./paths/tstat.yaml#/~1tstat~1led"
+  /tstat/uma:
+    $ref: "./paths/tstat.yaml#/~1tstat~1uma"
+  /tstat/pma:
+    $ref: "./paths/tstat.yaml#/~1tstat~1pma"
+  /tstat/remote_temp:
+    $ref: "./paths/tstat.yaml#/~1tstat~1remote_temp"
