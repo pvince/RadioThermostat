@@ -1,0 +1,6 @@
+node_modules/
+__pycache__/
+*.pyc
+
+# Nested clone of the prior-art project; not vendored
+references/radiothermostat_cloud/
