@@ -1,0 +1,95 @@
+openapi: 3.1.0
+
+info:
+  title: Radio Thermostat Local API
+  version: "1.3"
+  description: |
+    # Radio Thermostat Local API
+
+    An OpenAPI description of the local HTTP API documented in *Radio Thermostat Company of
+    America Wi-Fi USNAP Module API, Version 1.3, 22 March 2012*. That document describes
+    **Thermostat API version 100** and **System API version 113**.
+
+    This is the API the thermostat serves on the local network. It is **not** the cloud push
+    protocol, in which the thermostat POSTs AES-encrypted state to a remote server.
+
+    ## This API is unauthenticated
+
+    Any host on the local network can read every value and change every setting. There is no
+    authentication, no authorisation and no TLS. A `GET /cloud` reveals the cloud `authkey`, which
+    is the sole secret from which the cloud protocol's encryption keys derive.
+
+    ## The `-1` sentinel
+
+    Any thermostat-specific value may report `-1` to indicate that the device failed to read it.
+    This is transient and is not a valid value for any field. See PDF section 2.7.3.
+
+    Clients must detect `-1` and raise. Do not clamp, coerce or round it.
+
+    ## Forward compatibility
+
+    The PDF (section 1.2) requires clients to tolerate change:
+
+    - Field ordering within a JSON object is not significant.
+    - Unknown fields in a response must be ignored, not rejected.
+    - Arrays may gain additional columns. Locate columns by header name, never by position.
+    - New error codes may appear. A client must handle codes it does not recognise.
+
+    ## Device constraints that shape every client
+
+    - **The web server is single-threaded.** Connections are processed serially. One slow request
+      blocks every other request until it completes.
+    - **Chunked transfer encoding is not supported.** Always send `Content-Length`.
+    - **The device is slow, and times out while actively heating or cooling.** Keep request
+      frequency low.
+    - **Setting the device time clears `hold`.** This is a firmware quirk.
+
+    ## `t_heat`, `t_cool` and mode switching
+
+    Per PDF section 2.6.3, POSTing `t_heat` switches the thermostat to HEAT and POSTing `t_cool`
+    switches it to COOL. Each property that carries this behaviour records it in an
+    `x-implies-tmode` extension.
+
+    To change a setpoint **without** changing the operating mode, use `it_heat` or `it_cool`
+    instead. They carry no `x-implies-tmode`.
+
+    ## No server-error contract
+
+    The source document describes no 5xx behaviour, so none is declared here. Treat an unexpected
+    status as an unmodelled failure rather than assuming a specific error shape.
+
+    ## Coverage
+
+    36 paths are transcribed from the PDF. Three further paths — `/tstat/ttemp`, `/tstat/datalog`
+    and `/tstat/power` — are attested only by the `radiotherm` Python wrapper and are marked
+    `x-source: radiotherm-wrapper` with `x-verification: unconfirmed`.
+
+  contact:
+    name: Project repository
+    url: https://github.com/mhrivnak/radiotherm
+
+servers:
+  - url: "http://{host}"
+    description: The thermostat on the local network. No TLS is offered by the device.
+    variables:
+      host:
+        default: 192.168.1.101
+        description: IP address or hostname of the thermostat.
+
+tags:
+  - name: Thermostat
+    description: |
+      The `tstat` subsystem. Reading current state, and controlling setpoints, modes, schedules,
+      humidity and the hardware configuration of the unit itself.
+  - name: System
+    description: |
+      The `sys` subsystem. Device identity, WiFi configuration, system name, and the reboot
+      command.
+  - name: Cloud
+    description: |
+      The `cloud` subsystem. Read and change where the thermostat pushes its state. This is how a
+      device that no longer has a vendor cloud is redirected to a local server.
+
+security: []
+
+paths: {}
