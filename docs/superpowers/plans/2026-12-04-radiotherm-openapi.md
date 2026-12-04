@@ -149,13 +149,19 @@ already exists — delete it and redo Step 2 with the `[IO.File]::WriteAllText` 
   "scripts": {
     "lint": "redocly lint docs/openapi/radiotherm.yaml",
     "bundle": "redocly bundle docs/openapi/radiotherm.yaml -o docs/openapi/dist/radiotherm.bundled.yaml",
-    "preview": "redocly preview-docs docs/openapi/radiotherm.yaml"
+    "preview": "redocly build-docs docs/openapi/radiotherm.yaml -o docs/openapi/dist/radiotherm.html"
   },
   "devDependencies": {
     "@redocly/cli": "^2.87.0"
+  },
+  "engines": {
+    "node": ">=20.19.0",
+    "npm": ">=10.0.0"
   }
 }
 ```
+
+`preview` uses `build-docs`, not `preview-docs` — the latter was removed in Redocly CLI 2.x.
 
 - [ ] **Step 3: Create `redocly.yaml`**
 
@@ -164,22 +170,29 @@ extends:
   - recommended
 
 rules:
-  # The device's own URI space is snake_case and singular. These two rules are not
-  # part of `recommended`, but are switched off explicitly so a future change to
-  # `extends` cannot silently reject /tstat/air_baffle, /tstat/save_energy and /tstat.
+  # The device's own URI space is snake_case and singular. Both rules produce errors
+  # under `recommended` and must be switched off, or /tstat/air_baffle,
+  # /tstat/save_energy and /tstat themselves would be rejected.
   paths-kebab-case: "off"
   path-segment-plural: "off"
 
   # Tag order carries meaning here: Thermostat -> System -> Cloud.
   tags-alphabetical: "off"
 
-  # Every operation returns 200 {"success": 0} or 404. There is no 4xx JSON contract.
-  operation-4xx-response: "off"
-
   # This document describes a vendor PDF that carries restrictive terms of use.
   # Declaring a licence for the API itself would misrepresent it.
   info-license: "off"
+
+  # Pinned explicitly so a future change to `extends` cannot silently weaken them.
+  struct: error
+  no-unresolved-refs: error
+  operation-operationId: error
+  operation-operationId-unique: error
 ```
+
+Note: `operation-4xx-response` is **left enabled**. Its pattern is `^4[0-9Xx]{2}$`, so an operation
+that documents a `404` satisfies it. Every operation in this spec documents a `404`, so the rule
+passes and still catches any operation where the 404 was forgotten.
 
 - [ ] **Step 4: Install Redocly CLI**
 

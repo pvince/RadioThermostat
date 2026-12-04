@@ -2,9 +2,9 @@ extends:
   - recommended
 
 rules:
-  # The device's own URI space is snake_case and singular. These two rules are not
-  # part of `recommended`, but are switched off explicitly so a future change to
-  # `extends` cannot silently reject /tstat/air_baffle, /tstat/save_energy and /tstat.
+  # The device's own URI space is snake_case and singular. Both rules produce errors
+  # under `recommended` and must be switched off, or /tstat/air_baffle,
+  # /tstat/save_energy and /tstat themselves would be rejected.
   paths-kebab-case: "off"
   path-segment-plural: "off"
 
