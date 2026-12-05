@@ -78,6 +78,7 @@ to know they exist and needs to know their provenance differs from everything el
     ├── radiotherm.yaml      # root: info, servers, tags, security, all $refs
     ├── paths/
     │   ├── tstat.yaml
+    │   ├── program.yaml
     │   ├── sys.yaml
     │   └── cloud.yaml
     ├── schemas/
@@ -346,9 +347,11 @@ Model identifiers match the `radiotherm` class names, so a reader can cross-refe
 
 Three rows need care because they are not simple presence/absence:
 
-- **Program settings per day** is a count, not a boolean. Modeled as prose on `DayProgram` plus
-  `maxItems: 16` (7 entries × 2 values, the Rev B ceiling) rather than `maxItems: 8`, because
-  tightening it to the CT-30 limit would reject valid Rev B programs.
+- **Program settings per day** is a count, not a boolean. Modeled as prose on `DaySchedule` citing
+  Table 32's 4 / 7 / 7 counts, with **no `maxItems` ceiling**: PDF §1.2 requires clients to "ignore
+  any additional indices in the array that they are not aware of", so any ceiling would reject the
+  forward-compatible responses the document promises. `minItems: 2` is the only bound, and it
+  merely rejects a degenerate empty day.
 - **`override` reporting** is a firmware defect on CT-30, not a schema difference. Recorded in the
   `override` property description. It does not change the type.
 - **`hvac_settings`** changes *shape*, so it is handled by the `oneOf` in §4 and the

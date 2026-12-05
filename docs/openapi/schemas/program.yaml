@@ -8,18 +8,20 @@ DaySchedule:
     element types positionally, so `items` admits any number and the integer/floating distinction
     lives only in this description.
 
+    The setpoint half is the same quantity as `Temperature`: degrees Fahrenheit with 0.5 °F
+    resolution. The PDF does not say whether the `-1` read-failure sentinel described in §2.7.3
+    can appear in a program array; treat a `-1` here as a failed read.
+
     For example `[390, 62.5, 1200, 61]` means "62.5 °F at 06:30, then 61 °F at 20:00". The array
     therefore always has an even number of elements.
 
     PDF Table 32 gives the number of settings per day: 4 on CT-30-based hardware (8 array
-    elements), 7 on CT80 Revision A and B (14 array elements). There is deliberately no `maxItems`
-    — PDF §1.2 requires clients to "ignore any additional indices in the array that they are not
-    aware of", so a ceiling here would reject the forward-compatible responses the document
-    promises.
+    elements), 7 on CT80 Revision A and B (14 array elements). There is no upper bound — PDF §1.2
+    requires clients to "ignore any additional indices in the array that they are not aware of".
   minItems: 2
   items:
     type: number
-  x-pdf-section: "2.2.3 / Table 3, Table 32"
+  x-pdf-section: "2.2.3 / Tables 3, 32"
 
 DayProgram:
   type: object
@@ -33,6 +35,10 @@ DayProgram:
     The key must equal the day in the URI. PDF §2.5.8 posts `{"1": [...]}` to
     `/tstat/program/cool/tue` and states: "the index and the day specified (Tuesday) in the URL
     must match." The PDF does not say what the device does when they differ.
+
+    Exactly one of these seven keys is present. The schema constrains the count but not which key,
+    and it does not reject unknown keys, so a misspelled or out-of-range day validates. Do not rely
+    on validation to catch a mismatched key.
   properties:
     "0":
       $ref: "#/DaySchedule"

@@ -14,7 +14,7 @@
       - name: mode
         in: path
         required: true
-        description: Program family.
+        description: Which program to read or write.
         schema:
           $ref: "../schemas/primitives.yaml#/ModeName"
     responses:
@@ -38,13 +38,13 @@
       - name: mode
         in: path
         required: true
-        description: Program family.
+        description: Which program to read or write.
         schema:
           $ref: "../schemas/primitives.yaml#/ModeName"
       - name: day
         in: path
         required: true
-        description: Day of the week, Monday through Sunday.
+        description: Day of the week. `mon` is index 0, so `tue` is index 1.
         schema:
           $ref: "../schemas/primitives.yaml#/DayName"
     responses:
@@ -58,7 +58,7 @@
         $ref: "../schemas/responses.yaml#/NotFound"
   post:
     operationId: setDayProgram
-    summary: Replace a single-day program
+    summary: Set a single-day program
     description: |
       Replaces one day's schedule. PDF §2.5.8 posts `{"1": [...]}` to
       `/tstat/program/cool/tue` and notes that "the index and the day specified (Tuesday) in the
@@ -73,13 +73,13 @@
       - name: mode
         in: path
         required: true
-        description: Program family.
+        description: Which program to read or write.
         schema:
           $ref: "../schemas/primitives.yaml#/ModeName"
       - name: day
         in: path
         required: true
-        description: Day of the week, Monday through Sunday.
+        description: Day of the week. `mon` is index 0, so `tue` is index 1.
         schema:
           $ref: "../schemas/primitives.yaml#/DayName"
     requestBody:
@@ -90,7 +90,9 @@
             $ref: "../schemas/program.yaml#/DayProgram"
     responses:
       "200":
-        description: Day replaced.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
