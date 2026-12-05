@@ -24,6 +24,15 @@ HvacSettingsCt30:
         If heat pump: 1 = auxiliary is gas, 2 = auxiliary is electric.
     hvac_code:
       type: integer
+      enum:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 10
+        - 11
+        - 12
       description: |
         Encoded stage configuration.
 
@@ -31,7 +40,16 @@ HvacSettingsCt30:
         3 and 5 = 2 stage heat / 2 stage cool.
 
         For heat pump: 10 and 11 = 1 stage pump / 1 stage aux, 12 = 1 stage pump / no aux.
+
+        A value of `-1` means the device failed to read the value. Treat it as a failure, not as a
+        code. `-1` is not a member of the enum.
+      x-sentinel: -1
+    aux_stages: false
+    heat_stages: false
+    cool_stages: false
   required:
+    - pump
+    - aux_type
     - hvac_code
   x-device-models:
     - CT30
@@ -56,6 +74,10 @@ HvacSettingsCt80:
       type: integer
       description: |
         If heat pump, the number of auxiliary stages. If Normal, the number of heat stages.
+
+        A value of `-1` means the device failed to read the value. Treat it as a failure, not as a
+        stage count.
+      x-sentinel: -1
     aux_type:
       type: integer
       enum:
@@ -66,10 +88,23 @@ HvacSettingsCt80:
         If heat pump: 1 = auxiliary is gas, 2 = auxiliary is electric.
     heat_stages:
       type: integer
-      description: Number of heat pump stages.
+      description: |
+        Number of heat pump stages.
+
+        The PDF does not say what this reports when `pump` is 1 (Normal), where `aux_stages`
+        already carries the heat-stage count.
+
+        A value of `-1` means the device failed to read the value. Treat it as a failure, not as a
+        stage count.
+      x-sentinel: -1
     cool_stages:
       type: integer
-      description: Number of cool stages.
+      description: |
+        Number of cool stages.
+
+        A value of `-1` means the device failed to read the value. Treat it as a failure, not as a
+        stage count.
+      x-sentinel: -1
     hvac_code: false
   required:
     - pump
@@ -77,6 +112,9 @@ HvacSettingsCt80:
     - aux_type
     - heat_stages
     - cool_stages
+  x-device-models:
+    - CT80RevA
+    - CT80RevB
   x-pdf-section: "2.2.23 / Table 25"
 
 HvacSettings:
@@ -87,8 +125,8 @@ HvacSettings:
     `cool_stages` and `aux_stages`. The two shapes are distinguished by their required
     properties, not by a discriminator field — the device sends none.
 
-    `HvacSettingsCt80` explicitly excludes `hvac_code` so that a payload carrying both sets of
-    fields cannot match both branches, which would make `oneOf` fail.
+    Each branch forbids the other's identifying fields, so a payload carrying both sets matches
+    neither branch and fails validation rather than being silently classified as the wrong shape.
   oneOf:
     - $ref: "#/HvacSettingsCt30"
     - $ref: "#/HvacSettingsCt80"

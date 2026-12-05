@@ -83,6 +83,7 @@ to know they exist and needs to know their provenance differs from everything el
     ├── schemas/
     │   ├── primitives.yaml
     │   ├── tstat.yaml
+    │   ├── hvac.yaml
     │   ├── program.yaml
     │   ├── sys.yaml
     │   └── cloud.yaml

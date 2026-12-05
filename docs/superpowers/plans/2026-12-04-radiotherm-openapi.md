@@ -2265,37 +2265,55 @@ Covers Tables 24 and 25. This is the only `oneOf` over two object shapes in the 
 HvacSettingsCt30:
   type: object
   description: |
-    HVAC hardware configuration on CT-30-based hardware (CT-30, CT-50, 3M-50). PDF Table 24.
+    HVAC hardware configuration on 3M-50 / CT-30 hardware. PDF Table 24.
 
-    A single `hvac_code` encodes the stage counts. CT80 Revision B replaces this with explicit
+    A single `hvac_code` encodes the stage counts. CT80 replaces this with explicit
     `heat_stages` / `cool_stages` / `aux_stages`; see `HvacSettingsCt80`.
 
-    Read-only.
+    Read-only. Available on CT-30-based hardware only.
   properties:
     pump:
       type: integer
       enum:
         - 1
         - 2
-      description: 1 = conventional, 2 = heat pump.
+      description: 1 = Normal, 2 = heat pump.
     aux_type:
       type: integer
       enum:
         - 1
         - 2
       description: |
-        With conventional equipment: 1 = gas heat, 2 = electric heat.
-        With a heat pump: 1 = gas auxiliary, 2 = electric auxiliary.
+        If Normal: 1 = heat source is gas, 2 = heat source is electric.
+        If heat pump: 1 = auxiliary is gas, 2 = auxiliary is electric.
     hvac_code:
       type: integer
+      enum:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 10
+        - 11
+        - 12
       description: |
         Encoded stage configuration.
 
-        Conventional: 1 = 1 stage heat / 1 stage cool, 2 and 4 = 2 heat / 1 cool,
-        3 and 5 = 2 heat / 2 cool.
+        For Normal: 1 = 1 stage heat / 1 stage cool, 2 and 4 = 2 stage heat / 1 stage cool,
+        3 and 5 = 2 stage heat / 2 stage cool.
 
-        Heat pump: 10 and 11 = 1 pump stage / 1 aux stage, 12 = 1 pump stage / no aux.
+        For heat pump: 10 and 11 = 1 stage pump / 1 stage aux, 12 = 1 stage pump / no aux.
+
+        A value of `-1` means the device failed to read the value. Treat it as a failure, not as a
+        code. `-1` is not a member of the enum.
+      x-sentinel: -1
+    aux_stages: false
+    heat_stages: false
+    cool_stages: false
   required:
+    - pump
+    - aux_type
     - hvac_code
   x-device-models:
     - CT30
@@ -2304,55 +2322,79 @@ HvacSettingsCt30:
 HvacSettingsCt80:
   type: object
   description: |
-    HVAC hardware configuration on CT80 Revision B. PDF Table 25.
+    HVAC hardware configuration on CT80 hardware. PDF Table 25.
 
     Explicit stage counts replace the CT-30's single `hvac_code`.
 
-    Read-only.
+    Read-only. Available on CT80 Revision A and Revision B, but not on CT-30-based hardware.
   properties:
     pump:
       type: integer
       enum:
         - 1
         - 2
-      description: 1 = conventional, 2 = heat pump.
+      description: 1 = Normal, 2 = heat pump.
     aux_stages:
       type: integer
       description: |
-        With a heat pump, the number of auxiliary stages. With conventional equipment, the number
-        of heat stages.
+        If heat pump, the number of auxiliary stages. If Normal, the number of heat stages.
+
+        A value of `-1` means the device failed to read the value. Treat it as a failure, not as a
+        stage count.
+      x-sentinel: -1
     aux_type:
       type: integer
       enum:
         - 1
         - 2
       description: |
-        With conventional equipment: 1 = gas heat, 2 = electric heat.
-        With a heat pump: 1 = gas auxiliary, 2 = electric auxiliary.
+        If Normal: 1 = heat source is gas, 2 = heat source is electric.
+        If heat pump: 1 = auxiliary is gas, 2 = auxiliary is electric.
     heat_stages:
       type: integer
-      description: Number of heat pump stages.
+      description: |
+        Number of heat pump stages.
+
+        The PDF does not say what this reports when `pump` is 1 (Normal), where `aux_stages`
+        already carries the heat-stage count.
+
+        A value of `-1` means the device failed to read the value. Treat it as a failure, not as a
+        stage count.
+      x-sentinel: -1
     cool_stages:
       type: integer
-      description: Number of cool stages.
+      description: |
+        Number of cool stages.
+
+        A value of `-1` means the device failed to read the value. Treat it as a failure, not as a
+        stage count.
+      x-sentinel: -1
+    hvac_code: false
   required:
     - pump
     - aux_stages
     - aux_type
     - heat_stages
     - cool_stages
+  x-device-models:
+    - CT80RevA
+    - CT80RevB
   x-pdf-section: "2.2.23 / Table 25"
 
 HvacSettings:
   description: |
     HVAC configuration, in whichever shape the hardware uses.
 
-    A CT-30-based unit always includes `hvac_code`; a CT80 Revision B always includes
-    `heat_stages`, `cool_stages` and `aux_stages`. The two shapes are distinguished by their
-    required properties, not by a discriminator field — the device sends none.
+    A CT-30-based unit always includes `hvac_code`; a CT80 always includes `heat_stages`,
+    `cool_stages` and `aux_stages`. The two shapes are distinguished by their required
+    properties, not by a discriminator field — the device sends none.
+
+    Each branch forbids the other's identifying fields, so a payload carrying both sets matches
+    neither branch and fails validation rather than being silently classified as the wrong shape.
   oneOf:
     - $ref: "#/HvacSettingsCt30"
     - $ref: "#/HvacSettingsCt80"
+  x-pdf-section: "2.2.23 / Tables 24-25"
 ```
 
 - [ ] **Step 2: Append the `/tstat/hvac_settings` operation to `paths/tstat.yaml`**
@@ -2366,9 +2408,9 @@ HvacSettings:
       Reports the installed HVAC configuration.
 
       The response shape differs by hardware: CT-30-based units return `hvac_code`, while CT80
-      Revision B returns explicit stage counts.
+      returns explicit stage counts.
 
-      Read-only.
+      Available on all supported hardware, but the shape differs by model.
     tags:
       - Thermostat
     responses:
@@ -2378,6 +2420,8 @@ HvacSettings:
           application/json:
             schema:
               $ref: "../schemas/hvac.yaml#/HvacSettings"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 ```
 
 - [ ] **Step 3: Wire the path into the root document**
@@ -2405,9 +2449,12 @@ Expected: `24`
 - [ ] **Step 6: Commit**
 
 ```bash
-git add docs/openapi/schemas/hvac.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml
+git add docs/openapi/schemas/hvac.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml docs/openapi/dist/radiotherm.bundled.yaml
 git commit -m "feat(spec): add HVAC settings with CT30/CT80 oneOf union"
 ```
+
+Note: `HvacSettings` is the only schema whose `x-pdf-section` names two tables. The final audit
+(Task 14) greps for `Table N` to find each schema's counterpart, so it must special-case this one.
 
 ---
 

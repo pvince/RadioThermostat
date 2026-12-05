@@ -913,13 +913,9 @@
       The response shape differs by hardware: CT-30-based units return `hvac_code`, while CT80
       returns explicit stage counts.
 
-      Read-only. Available on all supported hardware, but the shape differs by model.
+      Available on all supported hardware, but the shape differs by model.
     tags:
       - Thermostat
-    x-device-models:
-      - CT30
-      - CT80RevA
-      - CT80RevB
     responses:
       "200":
         description: HVAC configuration in whichever shape the hardware uses.
