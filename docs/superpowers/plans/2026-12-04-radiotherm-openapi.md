@@ -2738,7 +2738,14 @@ TtempState:
 
     **Provenance:** not described in the PDF. The wrapper's `t_heat` and `t_cool` fields read from
     `/tstat/ttemp`, while the PDF documents `t_heat`/`t_cool` on `/tstat` itself. Both are modelled;
-    this one is unverified against a live device.
+    this one is unverified against a live device. Marked `x-source: radiotherm-wrapper` and
+    `x-verification: unconfirmed` so a reader can weigh the claim.
+
+    The wrapper's `it_heat`/`it_cool` fields read this same resource and the same `t_heat`/`t_cool`
+    envelope keys — only their POST name differs, so they add nothing here.
+
+    No properties are `required` because the PDF's rule for `/tstat` (§2.6.3) is that only the
+    setpoint for the active mode is present; the same is likely to hold here.
   properties:
     t_heat:
       allOf:
@@ -2756,12 +2763,21 @@ DatalogState:
   description: |
     Runtime accumulation for today and yesterday.
 
-    **Provenance:** not described in the PDF. The only evidence for this resource's shape is the
-    cloud protocol's `datalog` response, which reports `today` and `yesterday` objects each holding
-    `heat_runtime` and `cool_runtime` with `hour` and `minute` fields. The local resource may differ.
+    **Provenance:** not described in the PDF. The wrapper attests only that the endpoint exists
+    (`datalog = ReadOnlyField('/tstat/datalog', None)`). The shape claim comes from a separate
+    source: the cloud protocol's `datalog` response, captured in
+    `references/radiothermostat_cloud/README.md` on 2018-12-16, which reports `today` and
+    `yesterday` objects each holding `heat_runtime` and `cool_runtime` with `hour` and `minute`
+    fields. The local resource may differ. Marked `x-source: radiotherm-wrapper` and
+    `x-verification: unconfirmed` so a reader can weigh the claim.
 
-    Deliberately typed as a loose object: `additionalProperties: true` is honest about not knowing
-    the full shape, where a guess would not be.
+    The wrapper reads this resource with no envelope key, so the whole response body is the
+    payload. No envelope does not by itself imply an object — the cloud capture is what makes
+    `object` the reasonable choice.
+
+    No properties are declared. `additionalProperties: true` changes no validation, since an object
+    with no declared properties already admits any key, but it steers generators toward a map type
+    rather than an empty model.
   additionalProperties: true
   x-source: radiotherm-wrapper
   x-verification: unconfirmed
@@ -2771,9 +2787,15 @@ PowerState:
   description: |
     Reported power state.
 
-    **Provenance:** not described in the PDF. The wrapper exposes it read-only with a comment that
-    it "isn't documented" and might be POSTable. Modelled as read-only and as a loose object.
-  additionalProperties: true
+    **Provenance:** not described in the PDF. The wrapper exposes it read-only with the comment
+    "This isn't documented. It might be postable, but I'm not going to try." Modelled as read-only.
+    Marked `x-source: radiotherm-wrapper` and `x-verification: unconfirmed` so a reader can weigh
+    the claim.
+
+    The wrapper reads the `power` key out of the response body, so the payload is an object with a
+    `power` property. Its type is unknown; `true` accepts any value without guessing one.
+  properties:
+    power: true
   x-source: radiotherm-wrapper
   x-verification: unconfirmed
 ```
@@ -2790,7 +2812,8 @@ PowerState:
 
       **Not described in the PDF.** The PDF documents `t_heat`/`t_cool` as readable from `/tstat`.
       The wrapper reads them here instead. Unverified against a live device — prefer `/tstat` unless
-      you have a reason not to.
+      you have a reason not to. Carries `x-source: radiotherm-wrapper` and
+      `x-verification: unconfirmed`.
     tags:
       - Thermostat
     responses:
@@ -2800,28 +2823,33 @@ PowerState:
           application/json:
             schema:
               $ref: "../schemas/tstat.yaml#/TtempState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
     x-source: radiotherm-wrapper
     x-verification: unconfirmed
 
 /tstat/datalog:
   get:
     operationId: getDatalog
-    summary: Get heat and cool runtime accumulation
+    summary: Get heat and cool runtime accumulation, shape unverified
     description: |
       Runtime accumulation for today and yesterday.
 
-      **Not described in the PDF.** The only evidence for this resource's shape is the cloud
-      protocol's `datalog` response. Unverified against a live device; treated as a loose object
-      rather than a guessed schema.
+      **Not described in the PDF.** The wrapper attests only that the endpoint exists; the shape
+      evidence is the cloud protocol's `datalog` response. Unverified against a live device and
+      treated as a loose object rather than a guessed schema. Carries
+      `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
     tags:
       - Thermostat
     responses:
       "200":
-        description: Runtime accumulation.
+        description: Runtime accumulation. The shape is unverified — see `DatalogState`.
         content:
           application/json:
             schema:
               $ref: "../schemas/tstat.yaml#/DatalogState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
     x-source: radiotherm-wrapper
     x-verification: unconfirmed
 
@@ -2833,7 +2861,8 @@ PowerState:
       Reported power state, read-only.
 
       **Not described in the PDF.** The wrapper exposes it with a comment that it is undocumented
-      and possibly writable. Modelled read-only; unverified against a live device.
+      and possibly writable. Modelled read-only; unverified against a live device. Carries
+      `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
     tags:
       - Thermostat
     responses:
@@ -2843,6 +2872,8 @@ PowerState:
           application/json:
             schema:
               $ref: "../schemas/tstat.yaml#/PowerState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
     x-source: radiotherm-wrapper
     x-verification: unconfirmed
 ```
@@ -2879,7 +2910,7 @@ Expected: `29`
 - [ ] **Step 7: Commit**
 
 ```bash
-git add docs/openapi/schemas/tstat.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml
+git add docs/openapi/schemas/tstat.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml docs/openapi/dist/radiotherm.bundled.yaml
 git commit -m "feat(spec): add wrapper-attested ttemp, datalog and power resources"
 ```
 
