@@ -656,6 +656,12 @@ TtempState:
     `/tstat/ttemp`, while the PDF documents `t_heat`/`t_cool` on `/tstat` itself. Both are modelled;
     this one is unverified against a live device. Marked `x-source: radiotherm-wrapper` and
     `x-verification: unconfirmed` so a reader can weigh the claim.
+
+    The wrapper's `it_heat`/`it_cool` fields read this same resource and the same `t_heat`/`t_cool`
+    envelope keys — only their POST name differs, so they add nothing here.
+
+    No properties are `required` because the PDF's rule for `/tstat` (§2.6.3) is that only the
+    setpoint for the active mode is present; the same is likely to hold here.
   properties:
     t_heat:
       allOf:
@@ -673,14 +679,21 @@ DatalogState:
   description: |
     Runtime accumulation for today and yesterday.
 
-    **Provenance:** not described in the PDF. The only evidence for this resource's shape is the
-    cloud protocol's `datalog` response, which reports `today` and `yesterday` objects each holding
-    `heat_runtime` and `cool_runtime` with `hour` and `minute` fields. The local resource may differ.
-    Marked `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
+    **Provenance:** not described in the PDF. The wrapper attests only that the endpoint exists
+    (`datalog = ReadOnlyField('/tstat/datalog', None)`). The shape claim comes from a separate
+    source: the cloud protocol's `datalog` response, captured in
+    `references/radiothermostat_cloud/README.md` on 2018-12-16, which reports `today` and
+    `yesterday` objects each holding `heat_runtime` and `cool_runtime` with `hour` and `minute`
+    fields. The local resource may differ. Marked `x-source: radiotherm-wrapper` and
+    `x-verification: unconfirmed` so a reader can weigh the claim.
 
-    Deliberately typed as a loose object: `additionalProperties: true` is honest about not knowing
-    the full shape, where a guess would not be. The wrapper reads this resource with no envelope key,
-    so the whole response body is the payload.
+    The wrapper reads this resource with no envelope key, so the whole response body is the
+    payload. No envelope does not by itself imply an object — the cloud capture is what makes
+    `object` the reasonable choice.
+
+    No properties are declared. `additionalProperties: true` changes no validation, since an object
+    with no declared properties already admits any key, but it steers generators toward a map type
+    rather than an empty model.
   additionalProperties: true
   x-source: radiotherm-wrapper
   x-verification: unconfirmed
@@ -692,7 +705,8 @@ PowerState:
 
     **Provenance:** not described in the PDF. The wrapper exposes it read-only with the comment
     "This isn't documented. It might be postable, but I'm not going to try." Modelled as read-only.
-    Marked `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
+    Marked `x-source: radiotherm-wrapper` and `x-verification: unconfirmed` so a reader can weigh
+    the claim.
 
     The wrapper reads the `power` key out of the response body, so the payload is an object with a
     `power` property. Its type is unknown; `true` accepts any value without guessing one.

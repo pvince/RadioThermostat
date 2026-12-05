@@ -954,19 +954,19 @@
 /tstat/datalog:
   get:
     operationId: getDatalog
-    summary: Get heat and cool runtime accumulation
+    summary: Get heat and cool runtime accumulation, shape unverified
     description: |
       Runtime accumulation for today and yesterday.
 
-      **Not described in the PDF.** The only evidence for this resource's shape is the cloud
-      protocol's `datalog` response. Unverified against a live device; treated as a loose object
-      rather than a guessed schema. Carries `x-source: radiotherm-wrapper` and
-      `x-verification: unconfirmed`.
+      **Not described in the PDF.** The wrapper attests only that the endpoint exists; the shape
+      evidence is the cloud protocol's `datalog` response. Unverified against a live device and
+      treated as a loose object rather than a guessed schema. Carries
+      `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
     tags:
       - Thermostat
     responses:
       "200":
-        description: Runtime accumulation.
+        description: Runtime accumulation. The shape is unverified — see `DatalogState`.
         content:
           application/json:
             schema:
