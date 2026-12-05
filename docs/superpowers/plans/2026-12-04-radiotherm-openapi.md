@@ -2479,16 +2479,25 @@ DaySchedule:
   description: |
     One day's program: a flat sequence of alternating `minute` and `setpoint` values, in order.
 
+    PDF Table 3 defines `a<i>` as an integer number of minutes from the start of the day and `b<i>`
+    as the setpoint at that time in degrees Fahrenheit. JSON Schema cannot constrain alternating
+    element types positionally, so `items` admits any number and the integer/floating distinction
+    lives only in this description.
+
+    The setpoint half is the same quantity as `Temperature`: degrees Fahrenheit with 0.5 °F
+    resolution. The PDF does not say whether the `-1` read-failure sentinel described in §2.7.3
+    can appear in a program array; treat a `-1` here as a failed read.
+
     For example `[390, 62.5, 1200, 61]` means "62.5 °F at 06:30, then 61 °F at 20:00". The array
     therefore always has an even number of elements.
 
-    CT-30-based hardware stores 4 settings per day (8 array elements); CT80 Revision A and B store
-    7 (14 array elements). The ceiling of 16 leaves headroom for future growth without rejecting
-    any current device.
+    PDF Table 32 gives the number of settings per day: 4 on CT-30-based hardware (8 array
+    elements), 7 on CT80 Revision A and B (14 array elements). There is no upper bound — PDF §1.2
+    requires clients to "ignore any additional indices in the array that they are not aware of".
   minItems: 2
-  maxItems: 16
   items:
     type: number
+  x-pdf-section: "2.2.3 / Tables 3, 32"
 
 DayProgram:
   type: object
@@ -2497,8 +2506,15 @@ DayProgram:
   description: |
     A single day's program, keyed by day number. PDF Table 3.
 
-    The key must equal the day in the URI: `GET /tstat/program/cool/tue` (day 1) returns
-    `{"1": [...]}`, and `POST`ing a key that does not match the URI day is rejected or ignored.
+    Table 3 defines the key as one of 0 through 6, representing mon through sun respectively.
+
+    The key must equal the day in the URI. PDF §2.5.8 posts `{"1": [...]}` to
+    `/tstat/program/cool/tue` and states: "the index and the day specified (Tuesday) in the URL
+    must match." The PDF does not say what the device does when they differ.
+
+    Exactly one of these seven keys is present. The schema constrains the count but not which key,
+    and it does not reject unknown keys, so a misspelled or out-of-range day validates. Do not rely
+    on validation to catch a mismatched key.
   properties:
     "0":
       $ref: "#/DaySchedule"
@@ -2521,7 +2537,9 @@ WeekProgram:
   description: |
     A full week's program for one mode, with every day 0 (Monday) through 6 (Sunday) present.
 
-    Served by `GET /tstat/program/heat` and `GET /tstat/program/cool`. Read-only.
+    Served by `GET /tstat/program/heat` and `GET /tstat/program/cool`, which PDF §2.2.3.2 describes
+    as returning "all the attributes corresponding to the days of the week, from 0 to 6". There is
+    no week-level POST; each day is written individually via `POST /tstat/program/{mode}/{day}`.
   properties:
     "0":
       $ref: "#/DaySchedule"
@@ -2559,14 +2577,15 @@ WeekProgram:
       Returns the complete weekly program for one mode, every day keyed 0 (Monday) through
       6 (Sunday).
 
-      The cloud protocol returns this same shape in response to a `program` cloud request.
+      PDF §2.2.3.2 describes this as returning "all the attributes corresponding to the days of
+      the week, from 0 to 6".
     tags:
       - Thermostat
     parameters:
       - name: mode
         in: path
         required: true
-        description: Program family.
+        description: Which program to read or write.
         schema:
           $ref: "../schemas/primitives.yaml#/ModeName"
     responses:
@@ -2576,6 +2595,8 @@ WeekProgram:
           application/json:
             schema:
               $ref: "../schemas/program.yaml#/WeekProgram"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 
 /tstat/program/{mode}/{day}:
   get:
@@ -2588,13 +2609,13 @@ WeekProgram:
       - name: mode
         in: path
         required: true
-        description: Program family.
+        description: Which program to read or write.
         schema:
           $ref: "../schemas/primitives.yaml#/ModeName"
       - name: day
         in: path
         required: true
-        description: Day of the week, Monday through Sunday.
+        description: Day of the week. `mon` is index 0, so `tue` is index 1.
         schema:
           $ref: "../schemas/primitives.yaml#/DayName"
     responses:
@@ -2604,27 +2625,32 @@ WeekProgram:
           application/json:
             schema:
               $ref: "../schemas/program.yaml#/DayProgram"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
   post:
     operationId: setDayProgram
-    summary: Replace a single-day program
+    summary: Set a single-day program
     description: |
-      Replaces one day's schedule. The key in the body must equal the day in the URI — posting
-      `{"1": [...]}` to `/tstat/program/cool/tue` is correct because `tue` is day 1.
+      Replaces one day's schedule. PDF §2.5.8 posts `{"1": [...]}` to
+      `/tstat/program/cool/tue` and notes that "the index and the day specified (Tuesday) in the
+      URL must match" — `tue` is day 1, so the key is 1.
 
-      The whole day is replaced, not merged. Supply every setting the day should have.
+      The PDF does not describe what the device does with a mismatched key, nor whether a POST
+      replaces or merges an existing day's settings. Send the full day's settings and keep the key
+      consistent with the URI.
     tags:
       - Thermostat
     parameters:
       - name: mode
         in: path
         required: true
-        description: Program family.
+        description: Which program to read or write.
         schema:
           $ref: "../schemas/primitives.yaml#/ModeName"
       - name: day
         in: path
         required: true
-        description: Day of the week, Monday through Sunday.
+        description: Day of the week. `mon` is index 0, so `tue` is index 1.
         schema:
           $ref: "../schemas/primitives.yaml#/DayName"
     requestBody:
@@ -2635,11 +2661,15 @@ WeekProgram:
             $ref: "../schemas/program.yaml#/DayProgram"
     responses:
       "200":
-        description: Day replaced.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
               $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 ```
 
 - [ ] **Step 3: Wire both paths into the root document**
@@ -2663,8 +2693,16 @@ Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 
 - [ ] **Step 5: Verify the enum parameters resolved**
 
-Run: `npm run bundle > $null 2>&1; Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern "^\s+- heat$" | Measure-Object | Select-Object -ExpandProperty Count`
-Expected: `1` or more.
+Run:
+
+```powershell
+npm run bundle > $null 2>&1
+python -c "import yaml;b=yaml.safe_load(open('docs/openapi/dist/radiotherm.bundled.yaml',encoding='utf-8'));p=b['paths'];print(len(p));print(sorted(b['components']['schemas']['DayName']['enum']));print(sorted(b['components']['schemas']['DayProgram']['properties']))"
+```
+
+Expected: `26`, then `['fri', 'mon', 'sat', 'sun', 'thu', 'tue', 'wed']`, then `['0', '1', '2', '3', '4', '5', '6']`
+? the day keys are **strings**, not integers. The bundler hoists `ModeName` and `DayName` into
+`components/schemas`, so checking the parameter's `schema.enum` directly fails; read the component.
 
 - [ ] **Step 6: Verify the path count**
 
@@ -2674,12 +2712,11 @@ Expected: `26`
 - [ ] **Step 7: Commit**
 
 ```bash
-git add docs/openapi/schemas/program.yaml docs/openapi/paths/program.yaml docs/openapi/radiotherm.yaml
+git add docs/openapi/schemas/program.yaml docs/openapi/paths/program.yaml docs/openapi/radiotherm.yaml docs/openapi/dist/radiotherm.bundled.yaml
 git commit -m "feat(spec): add schedule program endpoints"
 ```
 
 ---
-
 ## Task 10: Wrapper-attested resources
 
 **Files:**
