@@ -54,6 +54,34 @@ info:
     - **Setting the device time clears `hold`.** This is a firmware quirk. (Observed behaviour, not
       documented.)
 
+    ## Which hardware supports what
+
+    PDF Table 32 lists features that exist on some models and not others. This is the biggest
+    hazard for a new implementer: a request to an unsupported feature does not error, it silently
+    does nothing or returns a stale value.
+
+    Every affected operation and property carries `x-device-models` naming the models that support
+    it, and states the same thing in its description. The identifiers are:
+
+    | Identifier | Covers |
+    |---|---|
+    | `CT30` | CT-30, 3M-50 and other CT-30-based hardware |
+    | `CT80RevA` | CT80 Revision A |
+    | `CT80RevB` | CT80 Revision B, including B1 and B2 |
+
+    Table 32 divides the features into three groups:
+
+    - **Both CT80 revisions, but not CT-30**: `fmode` 1 (AUTO/CIRCULATE), `tmode` 3 (AUTO), and the
+      humidifier resources (`/tstat/humidifier`, `/tstat/thumidity`, `/tstat/humidity`).
+    - **Revision B only**: `/tstat/lock`, `/tstat/simple_mode`, `/tstat/save_energy`,
+      `/tstat/tswing`, `/tstat/night_light`, `/tstat/heat`, `/tstat/cool`, `/tstat/stage_delay`,
+      `/tstat/fan_ctime`, `/tstat/time/format`, `/tstat/air_baffle`, both dehumidifiers, and
+      `program_mode`.
+    - **Revision B only, within `/tstat` itself**: `it_heat`, `it_cool` and `ttarget` in AUTO mode.
+
+    `/tstat/hvac_settings` is the one resource whose response *shape* changes with the hardware: a
+    CT-30 reports a single `hvac_code`, a CT80 reports explicit stage counts. See `HvacSettings`.
+
     ## `t_heat`, `t_cool` and mode switching
 
     Per PDF section 2.6.3, POSTing `t_heat` switches the thermostat to HEAT and POSTing `t_cool`
