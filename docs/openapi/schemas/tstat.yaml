@@ -646,3 +646,57 @@ AirBaffleState:
   required:
     - baffle_mode
   x-pdf-section: "2.2.22 / Table 23"
+
+TtempState:
+  type: object
+  description: |
+    Target temperature setpoints as read by the `radiotherm` Python wrapper.
+
+    **Provenance:** not described in the PDF. The wrapper's `t_heat` and `t_cool` fields read from
+    `/tstat/ttemp`, while the PDF documents `t_heat`/`t_cool` on `/tstat` itself. Both are modelled;
+    this one is unverified against a live device. Marked `x-source: radiotherm-wrapper` and
+    `x-verification: unconfirmed` so a reader can weigh the claim.
+  properties:
+    t_heat:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Target heat setpoint.
+    t_cool:
+      allOf:
+        - $ref: "./primitives.yaml#/Temperature"
+      description: Target cool setpoint.
+  x-source: radiotherm-wrapper
+  x-verification: unconfirmed
+
+DatalogState:
+  type: object
+  description: |
+    Runtime accumulation for today and yesterday.
+
+    **Provenance:** not described in the PDF. The only evidence for this resource's shape is the
+    cloud protocol's `datalog` response, which reports `today` and `yesterday` objects each holding
+    `heat_runtime` and `cool_runtime` with `hour` and `minute` fields. The local resource may differ.
+    Marked `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
+
+    Deliberately typed as a loose object: `additionalProperties: true` is honest about not knowing
+    the full shape, where a guess would not be. The wrapper reads this resource with no envelope key,
+    so the whole response body is the payload.
+  additionalProperties: true
+  x-source: radiotherm-wrapper
+  x-verification: unconfirmed
+
+PowerState:
+  type: object
+  description: |
+    Reported power state.
+
+    **Provenance:** not described in the PDF. The wrapper exposes it read-only with the comment
+    "This isn't documented. It might be postable, but I'm not going to try." Modelled as read-only.
+    Marked `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
+
+    The wrapper reads the `power` key out of the response body, so the payload is an object with a
+    `power` property. Its type is unknown; `true` accepts any value without guessing one.
+  properties:
+    power: true
+  x-source: radiotherm-wrapper
+  x-verification: unconfirmed

@@ -925,3 +925,77 @@
               $ref: "../schemas/hvac.yaml#/HvacSettings"
       "404":
         $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/ttemp:
+  get:
+    operationId: getTtemp
+    summary: Get target temperature setpoints
+    description: |
+      Target setpoints as read by the `radiotherm` wrapper.
+
+      **Not described in the PDF.** The PDF documents `t_heat`/`t_cool` as readable from `/tstat`.
+      The wrapper reads them here instead. Unverified against a live device — prefer `/tstat` unless
+      you have a reason not to. Carries `x-source: radiotherm-wrapper` and
+      `x-verification: unconfirmed`.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Target setpoints.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/TtempState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-source: radiotherm-wrapper
+    x-verification: unconfirmed
+
+/tstat/datalog:
+  get:
+    operationId: getDatalog
+    summary: Get heat and cool runtime accumulation
+    description: |
+      Runtime accumulation for today and yesterday.
+
+      **Not described in the PDF.** The only evidence for this resource's shape is the cloud
+      protocol's `datalog` response. Unverified against a live device; treated as a loose object
+      rather than a guessed schema. Carries `x-source: radiotherm-wrapper` and
+      `x-verification: unconfirmed`.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Runtime accumulation.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/DatalogState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-source: radiotherm-wrapper
+    x-verification: unconfirmed
+
+/tstat/power:
+  get:
+    operationId: getPower
+    summary: Get reported power state
+    description: |
+      Reported power state, read-only.
+
+      **Not described in the PDF.** The wrapper exposes it with a comment that it is undocumented
+      and possibly writable. Modelled read-only; unverified against a live device. Carries
+      `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
+    tags:
+      - Thermostat
+    responses:
+      "200":
+        description: Power state.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/tstat.yaml#/PowerState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+    x-source: radiotherm-wrapper
+    x-verification: unconfirmed

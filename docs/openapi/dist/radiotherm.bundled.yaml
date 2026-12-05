@@ -1112,6 +1112,77 @@ paths:
                 $ref: '#/components/schemas/HvacSettings'
         '404':
           $ref: '#/components/responses/NotFound'
+  /tstat/ttemp:
+    get:
+      operationId: getTtemp
+      summary: Get target temperature setpoints
+      description: |
+        Target setpoints as read by the `radiotherm` wrapper.
+
+        **Not described in the PDF.** The PDF documents `t_heat`/`t_cool` as readable from `/tstat`.
+        The wrapper reads them here instead. Unverified against a live device — prefer `/tstat` unless
+        you have a reason not to. Carries `x-source: radiotherm-wrapper` and
+        `x-verification: unconfirmed`.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Target setpoints.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TtempState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-source: radiotherm-wrapper
+      x-verification: unconfirmed
+  /tstat/datalog:
+    get:
+      operationId: getDatalog
+      summary: Get heat and cool runtime accumulation
+      description: |
+        Runtime accumulation for today and yesterday.
+
+        **Not described in the PDF.** The only evidence for this resource's shape is the cloud
+        protocol's `datalog` response. Unverified against a live device; treated as a loose object
+        rather than a guessed schema. Carries `x-source: radiotherm-wrapper` and
+        `x-verification: unconfirmed`.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Runtime accumulation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatalogState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-source: radiotherm-wrapper
+      x-verification: unconfirmed
+  /tstat/power:
+    get:
+      operationId: getPower
+      summary: Get reported power state
+      description: |
+        Reported power state, read-only.
+
+        **Not described in the PDF.** The wrapper exposes it with a comment that it is undocumented
+        and possibly writable. Modelled read-only; unverified against a live device. Carries
+        `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
+      tags:
+        - Thermostat
+      responses:
+        '200':
+          description: Power state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PowerState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-source: radiotherm-wrapper
+      x-verification: unconfirmed
 components:
   schemas:
     Temperature:
@@ -2133,6 +2204,57 @@ components:
         - $ref: '#/components/schemas/HvacSettingsCt30'
         - $ref: '#/components/schemas/HvacSettingsCt80'
       x-pdf-section: 2.2.23 / Tables 24-25
+    TtempState:
+      type: object
+      description: |
+        Target temperature setpoints as read by the `radiotherm` Python wrapper.
+
+        **Provenance:** not described in the PDF. The wrapper's `t_heat` and `t_cool` fields read from
+        `/tstat/ttemp`, while the PDF documents `t_heat`/`t_cool` on `/tstat` itself. Both are modelled;
+        this one is unverified against a live device. Marked `x-source: radiotherm-wrapper` and
+        `x-verification: unconfirmed` so a reader can weigh the claim.
+      properties:
+        t_heat:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Target heat setpoint.
+        t_cool:
+          allOf:
+            - $ref: '#/components/schemas/Temperature'
+          description: Target cool setpoint.
+      x-source: radiotherm-wrapper
+      x-verification: unconfirmed
+    DatalogState:
+      type: object
+      description: |
+        Runtime accumulation for today and yesterday.
+
+        **Provenance:** not described in the PDF. The only evidence for this resource's shape is the
+        cloud protocol's `datalog` response, which reports `today` and `yesterday` objects each holding
+        `heat_runtime` and `cool_runtime` with `hour` and `minute` fields. The local resource may differ.
+        Marked `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
+
+        Deliberately typed as a loose object: `additionalProperties: true` is honest about not knowing
+        the full shape, where a guess would not be. The wrapper reads this resource with no envelope key,
+        so the whole response body is the payload.
+      additionalProperties: true
+      x-source: radiotherm-wrapper
+      x-verification: unconfirmed
+    PowerState:
+      type: object
+      description: |
+        Reported power state.
+
+        **Provenance:** not described in the PDF. The wrapper exposes it read-only with the comment
+        "This isn't documented. It might be postable, but I'm not going to try." Modelled as read-only.
+        Marked `x-source: radiotherm-wrapper` and `x-verification: unconfirmed`.
+
+        The wrapper reads the `power` key out of the response body, so the payload is an object with a
+        `power` property. Its type is unknown; `true` accepts any value without guessing one.
+      properties:
+        power: true
+      x-source: radiotherm-wrapper
+      x-verification: unconfirmed
   responses:
     NotFound:
       description: |
