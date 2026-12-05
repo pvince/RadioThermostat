@@ -1183,6 +1183,196 @@ paths:
           $ref: '#/components/responses/NotFound'
       x-source: radiotherm-wrapper
       x-verification: unconfirmed
+  /sys:
+    get:
+      operationId: getSystemInfo
+      summary: Get basic system information
+      description: |
+        Returns device identity and firmware versions: `uuid`, `api_version`, `fw_version` and
+        `wlan_fw_version`.
+
+        The `uuid` is half the key material for the cloud protocol.
+      tags:
+        - System
+      responses:
+        '200':
+          description: System information.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemInfo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /sys/services:
+    get:
+      operationId: getSystemServices
+      summary: Get the services list
+      description: |
+        Returns the service names the device announces, and the URIs it serves along with whether each
+        allows GET and POST.
+
+        This is the authoritative way to discover which resources a particular unit implements: PDF
+        Table 27 lists every `/sys` URI but only the top-level URI of each other resource.
+      tags:
+        - System
+      responses:
+        '200':
+          description: Available services and handlers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Services'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /sys/name:
+    get:
+      operationId: getSystemName
+      summary: Get system name
+      description: Returns the descriptive device name.
+      tags:
+        - System
+      responses:
+        '200':
+          description: The system name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemName'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setSystemName
+      summary: Set system name
+      description: Sets the descriptive device name.
+      tags:
+        - System
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemName'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /sys/command:
+    post:
+      operationId: postSystemCommand
+      summary: Issue a system command
+      description: |
+        Issues a command to the system command handler. Only `reboot` is currently supported.
+
+        POST only; there is no GET.
+      tags:
+        - System
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemCommandUpdate'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /sys/mode:
+    get:
+      operationId: getSystemMode
+      summary: Get system operating mode
+      description: Reports whether the device is in provisioning mode or normal operation.
+      tags:
+        - System
+      responses:
+        '200':
+          description: Current mode.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMode'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setSystemMode
+      summary: Set system operating mode
+      description: |
+        **POSTing `{"mode": 0}` resets the device into WiFi provisioning mode**, losing its network
+        configuration. Set mode 1 to return to normal operation.
+      tags:
+        - System
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemMode'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /sys/network:
+    get:
+      operationId: getSystemNetwork
+      summary: Get network configuration
+      description: |
+        Returns the WiFi configuration: SSID, BSSID, channel, security mode, IP configuration and
+        signal strength.
+
+        Read-only. API versions before 112 also returned the WiFi passphrase; Table 31 says that was
+        discontinued in later versions.
+      tags:
+        - System
+      responses:
+        '200':
+          description: Network configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkConfig'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /sys/info:
+    get:
+      operationId: getSystemInfoDeprecated
+      summary: Get legacy system information
+      description: |
+        Deprecated in PDF section 2.4 and replaced by `/sys`.
+
+        Its former response shape is not documented anywhere in the PDF. Modelled as a loose object
+        rather than a guess.
+      deprecated: true
+      tags:
+        - System
+      responses:
+        '200':
+          description: Legacy system information, shape undocumented.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemInfoDeprecated'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   schemas:
     Temperature:
@@ -2269,6 +2459,195 @@ components:
         power: true
       x-source: radiotherm-wrapper
       x-verification: unconfirmed
+    SystemInfo:
+      type: object
+      description: |
+        Device identity and firmware versions. PDF Table 26.
+
+        Use `api_version` together with `/tstat/version` and `/tstat/model` to decide which features a
+        unit supports.
+
+        Table 26 writes the first field as `UUID` in prose but as `uuid` in its worked example; the
+        example is followed here.
+      properties:
+        uuid:
+          type: string
+          description: Unique device identifier. The cloud protocol derives its encryption key from this.
+          examples:
+            - 0021e82d978f
+        api_version:
+          type: integer
+          description: System API version. This specification describes version 113.
+          examples:
+            - 113
+        fw_version:
+          type: string
+          description: |
+            WiFi module firmware version. Distinct from the thermostat firmware in `/tstat/model`.
+          examples:
+            - 1.04.64
+        wlan_fw_version:
+          type: string
+          description: Underlying WLAN firmware version from the WiFi certification documentation.
+          examples:
+            - v10.105576
+      required:
+        - uuid
+        - api_version
+      x-pdf-section: 2.3.1 / Table 26
+    HttpdHandlers:
+      type: object
+      description: |
+        Map of URI to a two-element array of `[get_allowed, post_allowed]`.
+
+        Keys are URIs and vary by model and firmware, so they are not enumerated. Example:
+        `{"/tstat": [1, 1], "/sys/services": [1, 0]}`.
+      additionalProperties:
+        type: array
+        description: |
+          Exactly two integers. The tuple is closed by `items: false`, which forbids a third element —
+          `prefixItems` alone would allow one.
+        minItems: 2
+        prefixItems:
+          - type: integer
+            enum:
+              - 0
+              - 1
+            description: 1 if GET is allowed.
+          - type: integer
+            enum:
+              - 0
+              - 1
+            description: 1 if POST is allowed.
+        items: false
+    Services:
+      type: object
+      description: |
+        Services announced by the device, and the handlers they expose. PDF Table 27.
+
+        `httpd_handlers` lists every `/sys` URI but only the top-level URI of each other resource. This
+        is the authoritative way to discover which resources a particular unit implements.
+
+        Table 27 writes the first field as `services_names` in prose but as `service_names` in its
+        worked example; the example is followed here.
+      properties:
+        service_names:
+          type: array
+          items:
+            type: string
+          description: Service names, as also announced over SSDP.
+          examples:
+            - - com.rtcoa.tstat:1.0
+              - devices.controller.tstat:1.0
+        httpd_handlers:
+          allOf:
+            - $ref: '#/components/schemas/HttpdHandlers'
+          description: Map of URI to `[get_allowed, post_allowed]`.
+      required:
+        - service_names
+        - httpd_handlers
+      x-pdf-section: 2.3.2 / Table 27
+    SystemName:
+      type: object
+      description: |
+        Descriptive name for the device. PDF Table 28.
+
+        The PDF gives only the worked example `{"name":"thermostat-2D-97-8F"}`; it does not state a
+        default or a format.
+      properties:
+        name:
+          type: string
+          description: Human-readable device name.
+          examples:
+            - tstat-livingroom
+      required:
+        - name
+      x-pdf-section: 2.3.3 / Table 28
+    SystemCommandUpdate:
+      type: object
+      description: |
+        Issues a command to the system command handler. PDF Table 29.
+
+        POST only. Table 29 says "Currently only 'reboot' command is supported" — the word "currently"
+        is why `command` is a plain string rather than a `const`.
+      properties:
+        command:
+          type: string
+          description: The command to issue. Only `reboot` is currently supported.
+      required:
+        - command
+      x-pdf-section: 2.3.4 / Table 29
+    SystemMode:
+      type: object
+      description: |
+        System operating mode. PDF Table 30.
+
+        POSTing `{"mode": 0}` resets the device into provisioning mode, which drops its network
+        configuration.
+      properties:
+        mode:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: 0 = provisioning, 1 = normal.
+      required:
+        - mode
+      x-pdf-section: 2.3.5 / Table 30
+    NetworkConfig:
+      type: object
+      description: |
+        WiFi network configuration. PDF Table 31.
+
+        Read-only. API versions before 112 also returned the WiFi passphrase here; Table 31 says that
+        was discontinued in later versions.
+      properties:
+        ssid:
+          type: string
+          description: SSID of the configured network.
+        bssid:
+          type: string
+          description: BSSID of the configured network.
+        channel:
+          type: integer
+          description: WLAN radio channel.
+        security:
+          type: integer
+          description: Security mode, as defined for `/sys/scan`. 1 = WEP, 3 = WPA, 4 = WPA2 Personal.
+        ip:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: 0 = statically assigned address, 1 = DHCP.
+        ipaddr:
+          type: string
+          description: IP address.
+        ipmask:
+          type: string
+          description: Subnet mask.
+        ipgw:
+          type: string
+          description: Default gateway.
+        ipdns1:
+          type: string
+          description: Primary DNS server.
+        ipdns2:
+          type: string
+          description: Secondary DNS server.
+        rssi:
+          type: string
+          description: Signal strength. Table 31 types this as a String, not an integer.
+      x-pdf-section: 2.3.6 / Table 31
+    SystemInfoDeprecated:
+      type: object
+      deprecated: true
+      description: |
+        The legacy `/sys/info` resource, deprecated in PDF section 2.4.
+
+        Section 2.4 lists it among the deprecated APIs and the PDF does not document its former response
+        shape anywhere. Modelled as a loose object rather than a guess. Use `/sys` instead.
+      additionalProperties: true
   responses:
     NotFound:
       description: |

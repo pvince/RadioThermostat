@@ -1,0 +1,196 @@
+/sys:
+  get:
+    operationId: getSystemInfo
+    summary: Get basic system information
+    description: |
+      Returns device identity and firmware versions: `uuid`, `api_version`, `fw_version` and
+      `wlan_fw_version`.
+
+      The `uuid` is half the key material for the cloud protocol.
+    tags:
+      - System
+    responses:
+      "200":
+        description: System information.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/sys.yaml#/SystemInfo"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/sys/services:
+  get:
+    operationId: getSystemServices
+    summary: Get the services list
+    description: |
+      Returns the service names the device announces, and the URIs it serves along with whether each
+      allows GET and POST.
+
+      This is the authoritative way to discover which resources a particular unit implements: PDF
+      Table 27 lists every `/sys` URI but only the top-level URI of each other resource.
+    tags:
+      - System
+    responses:
+      "200":
+        description: Available services and handlers.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/sys.yaml#/Services"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/sys/name:
+  get:
+    operationId: getSystemName
+    summary: Get system name
+    description: Returns the descriptive device name.
+    tags:
+      - System
+    responses:
+      "200":
+        description: The system name.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/sys.yaml#/SystemName"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setSystemName
+    summary: Set system name
+    description: Sets the descriptive device name.
+    tags:
+      - System
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/sys.yaml#/SystemName"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/sys/command:
+  post:
+    operationId: postSystemCommand
+    summary: Issue a system command
+    description: |
+      Issues a command to the system command handler. Only `reboot` is currently supported.
+
+      POST only; there is no GET.
+    tags:
+      - System
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/sys.yaml#/SystemCommandUpdate"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/sys/mode:
+  get:
+    operationId: getSystemMode
+    summary: Get system operating mode
+    description: Reports whether the device is in provisioning mode or normal operation.
+    tags:
+      - System
+    responses:
+      "200":
+        description: Current mode.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/sys.yaml#/SystemMode"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setSystemMode
+    summary: Set system operating mode
+    description: |
+      **POSTing `{"mode": 0}` resets the device into WiFi provisioning mode**, losing its network
+      configuration. Set mode 1 to return to normal operation.
+    tags:
+      - System
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/sys.yaml#/SystemMode"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/sys/network:
+  get:
+    operationId: getSystemNetwork
+    summary: Get network configuration
+    description: |
+      Returns the WiFi configuration: SSID, BSSID, channel, security mode, IP configuration and
+      signal strength.
+
+      Read-only. API versions before 112 also returned the WiFi passphrase; Table 31 says that was
+      discontinued in later versions.
+    tags:
+      - System
+    responses:
+      "200":
+        description: Network configuration.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/sys.yaml#/NetworkConfig"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/sys/info:
+  get:
+    operationId: getSystemInfoDeprecated
+    summary: Get legacy system information
+    description: |
+      Deprecated in PDF section 2.4 and replaced by `/sys`.
+
+      Its former response shape is not documented anywhere in the PDF. Modelled as a loose object
+      rather than a guess.
+    deprecated: true
+    tags:
+      - System
+    responses:
+      "200":
+        description: Legacy system information, shape undocumented.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/sys.yaml#/SystemInfoDeprecated"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
