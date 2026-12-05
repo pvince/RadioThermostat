@@ -13,11 +13,13 @@ TstatState:
     tmode:
       allOf:
         - $ref: "./primitives.yaml#/Tmode"
-      description: Current operating mode.
+      description: |
+        Current operating mode: 0 = OFF, 1 = HEAT, 2 = COOL, 3 = AUTO.
     fmode:
       allOf:
         - $ref: "./primitives.yaml#/Fmode"
-      description: Current fan mode.
+      description: |
+        Current fan mode: 0 = AUTO, 1 = AUTO/CIRCULATE, 2 = ON.
     override:
       type: integer
       description: |
@@ -32,7 +34,8 @@ TstatState:
     hold:
       allOf:
         - $ref: "./primitives.yaml#/EnabledFlag"
-      description: 1 when hold is enabled. Setting the device time clears this.
+      description: |
+        1 when hold is enabled, 0 when disabled. Setting the device time clears this.
     t_heat:
       allOf:
         - $ref: "./primitives.yaml#/Temperature"
@@ -109,7 +112,8 @@ TstatState:
     program_mode:
       allOf:
         - $ref: "./primitives.yaml#/ProgramMode"
-      description: Active program.
+      description: |
+        Active program: 0 = Program A, 1 = Program B, 2 = Vacation, 3 = Holiday.
     ttarget:
       type: integer
       enum:
@@ -143,15 +147,17 @@ TstatUpdate:
     tmode:
       allOf:
         - $ref: "./primitives.yaml#/Tmode"
-      description: Set the operating mode.
+      description: |
+        Set the operating mode: 0 = OFF, 1 = HEAT, 2 = COOL, 3 = AUTO.
     fmode:
       allOf:
         - $ref: "./primitives.yaml#/Fmode"
-      description: Set the fan mode.
+      description: |
+        Set the fan mode: 0 = AUTO, 1 = AUTO/CIRCULATE, 2 = ON.
     hold:
       allOf:
         - $ref: "./primitives.yaml#/EnabledFlag"
-      description: Enable or disable hold.
+      description: 1 enables hold, 0 disables it.
     t_heat:
       allOf:
         - $ref: "./primitives.yaml#/Temperature"
@@ -178,12 +184,6 @@ TstatUpdate:
       allOf:
         - $ref: "./primitives.yaml#/Temperature"
       description: Set the absolute cool target.
-    a_mode:
-      type: integer
-      enum:
-        - 0
-        - 1
-      description: Disable (0) or enable (1) absolute target temperature mode.
     time:
       allOf:
         - $ref: "./primitives.yaml#/TimeOfDay"
@@ -195,7 +195,8 @@ TstatUpdate:
     program_mode:
       allOf:
         - $ref: "./primitives.yaml#/ProgramMode"
-      description: Set the active program.
+      description: |
+        Set the active program: 0 = Program A, 1 = Program B, 2 = Vacation, 3 = Holiday.
   x-pdf-section: "2.2.2 / Table 2"
 
 ApiVersion:
@@ -259,7 +260,9 @@ UmaUpdate:
       enum:
         - 0
         - 1
-      description: Line number to write to.
+      description: |
+        Which display line to write to: 0 or 1. PDF Table 6 gives the values but not what each
+        line shows.
     message:
       type: string
       description: Text to display.
@@ -291,7 +294,9 @@ PmaUpdate:
         - 1
         - 2
         - 3
-      description: Line number to write to.
+      description: |
+        Which display line to write to: 0 through 3. PDF Table 7 gives the values but not what
+        each line shows.
     message:
       type: string
       description: Numeric text to display.
@@ -314,7 +319,7 @@ RemoteTempState:
     rem_mode:
       allOf:
         - $ref: "./primitives.yaml#/EnabledFlag"
-      description: 1 when remote temperature mode is enabled.
+      description: 1 when remote temperature mode is enabled, 0 when disabled.
   x-pdf-section: "2.2.7 / Table 8"
 
 RemoteTempUpdate:

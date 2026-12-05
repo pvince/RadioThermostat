@@ -647,11 +647,13 @@ TstatState:
     tmode:
       allOf:
         - $ref: "./primitives.yaml#/Tmode"
-      description: Current operating mode.
+      description: |
+        Current operating mode: 0 = OFF, 1 = HEAT, 2 = COOL, 3 = AUTO.
     fmode:
       allOf:
         - $ref: "./primitives.yaml#/Fmode"
-      description: Current fan mode.
+      description: |
+        Current fan mode: 0 = AUTO, 1 = AUTO/CIRCULATE, 2 = ON.
     override:
       type: integer
       description: |
@@ -666,7 +668,8 @@ TstatState:
     hold:
       allOf:
         - $ref: "./primitives.yaml#/EnabledFlag"
-      description: 1 when hold is enabled. Setting the device time clears this.
+      description: |
+        1 when hold is enabled, 0 when disabled. Setting the device time clears this.
     t_heat:
       allOf:
         - $ref: "./primitives.yaml#/Temperature"
@@ -743,7 +746,8 @@ TstatState:
     program_mode:
       allOf:
         - $ref: "./primitives.yaml#/ProgramMode"
-      description: Active program.
+      description: |
+        Active program: 0 = Program A, 1 = Program B, 2 = Vacation, 3 = Holiday.
     ttarget:
       type: integer
       enum:
@@ -777,15 +781,17 @@ TstatUpdate:
     tmode:
       allOf:
         - $ref: "./primitives.yaml#/Tmode"
-      description: Set the operating mode.
+      description: |
+        Set the operating mode: 0 = OFF, 1 = HEAT, 2 = COOL, 3 = AUTO.
     fmode:
       allOf:
         - $ref: "./primitives.yaml#/Fmode"
-      description: Set the fan mode.
+      description: |
+        Set the fan mode: 0 = AUTO, 1 = AUTO/CIRCULATE, 2 = ON.
     hold:
       allOf:
         - $ref: "./primitives.yaml#/EnabledFlag"
-      description: Enable or disable hold.
+      description: 1 enables hold, 0 disables it.
     t_heat:
       allOf:
         - $ref: "./primitives.yaml#/Temperature"
@@ -823,8 +829,20 @@ TstatUpdate:
     program_mode:
       allOf:
         - $ref: "./primitives.yaml#/ProgramMode"
-      description: Set the active program.
+      description: |
+        Set the active program: 0 = Program A, 1 = Program B, 2 = Vacation, 3 = Holiday.
   x-pdf-section: "2.2.2 / Table 2"
+
+ApiVersion:
+  type: object
+  description: The thermostat API version implemented by this device. PDF Table 1.
+  properties:
+    version:
+      type: integer
+      description: Integer version number. PDF version 1.3 describes version 100.
+  required:
+    - version
+  x-pdf-section: "2.2.1 / Table 1"
 ```
 
 - [x] **Step 3: Create `paths/tstat.yaml` with only `/tstat`**
@@ -918,7 +936,6 @@ git commit -m "feat(spec): add /tstat composite state and update schemas"
 ```
 
 ---
-
 ## Task 5: Identity and display resources
 
 **Files:**
