@@ -2935,6 +2935,9 @@ SystemInfo:
 
     Use `api_version` together with `/tstat/version` and `/tstat/model` to decide which features a
     unit supports.
+
+    Table 26 writes the first field as `UUID` in prose but as `uuid` in its worked example; the
+    example is followed here.
   properties:
     uuid:
       type: string
@@ -2951,7 +2954,7 @@ SystemInfo:
       description: |
         WiFi module firmware version. Distinct from the thermostat firmware in `/tstat/model`.
       examples:
-        - "1.04.84"
+        - "1.04.64"
     wlan_fw_version:
       type: string
       description: Underlying WLAN firmware version from the WiFi certification documentation.
@@ -2967,8 +2970,11 @@ Services:
   description: |
     Services announced by the device, and the handlers they expose. PDF Table 27.
 
-    `httpd_handlers` lists only top-level URIs of non-system resources, but every `/sys` URI. This is
-    the authoritative way to discover which resources a particular unit implements.
+    `httpd_handlers` lists every `/sys` URI but only the top-level URI of each other resource. This
+    is the authoritative way to discover which resources a particular unit implements.
+
+    Table 27 writes the first field as `services_names` in prose but as `service_names` in its
+    worked example; the example is followed here.
   properties:
     service_names:
       type: array
@@ -2992,8 +2998,8 @@ SystemName:
   description: |
     Descriptive name for the device. PDF Table 28.
 
-    Defaults to `thermostat-xy-za-bc` where the suffix is the last six hex digits of the MAC
-    address.
+    Section 2.5.11 gives the default: "thermostat-xy-za-bc", where xy-za-bc are the last six
+    hexadecimal digits of the MAC address.
   properties:
     name:
       type: string
@@ -3009,12 +3015,12 @@ SystemCommandUpdate:
   description: |
     Issues a command to the system command handler. PDF Table 29.
 
-    POST only. Only `reboot` is currently supported.
+    POST only. Table 29 says "Currently only 'reboot' command is supported" — the word "currently"
+    is why `command` is a plain string rather than a `const`.
   properties:
     command:
       type: string
-      const: reboot
-      description: The command to issue. Only `reboot` exists.
+      description: The command to issue. Only `reboot` is currently supported.
   required:
     - command
   x-pdf-section: "2.3.4 / Table 29"
@@ -3024,8 +3030,9 @@ SystemMode:
   description: |
     System operating mode. PDF Table 30.
 
-    POSTing `{"mode": 0}` resets the device into WiFi provisioning mode, which drops its network
-    configuration.
+    Table 30 states: "A POST with the value of mode as 0, resets the device back into provisioning
+    mode." The PDF does not say what provisioning mode does to the stored network configuration;
+    losing it is the usual consequence, not a documented one.
   properties:
     mode:
       type: integer
@@ -3042,7 +3049,8 @@ NetworkConfig:
   description: |
     WiFi network configuration. PDF Table 31.
 
-    Read-only. API versions before 112 also returned the WiFi passphrase here; that was discontinued.
+    Read-only. API versions before 112 also returned the WiFi passphrase here; Table 31 says that
+    was discontinued in later versions.
   properties:
     ssid:
       type: string
@@ -3055,7 +3063,9 @@ NetworkConfig:
       description: WLAN radio channel.
     security:
       type: integer
-      description: Security mode, as defined for `/sys/scan`. 1 = WEP, 3 = WPA, 4 = WPA2 Personal.
+      description: |
+        Security mode, as defined for `/sys/scan`. Table 31 gives no numeric mapping and `/sys/scan`
+        is not documented in this PDF, so the values are not enumerated here.
     ip:
       type: integer
       enum:
@@ -3079,7 +3089,9 @@ NetworkConfig:
       description: Secondary DNS server.
     rssi:
       type: string
-      description: Signal strength.
+      description: Signal strength. Table 31 types this as a String, not an integer.
+  required:
+    - ssid
   x-pdf-section: "2.3.6 / Table 31"
 
 SystemInfoDeprecated:
@@ -3088,9 +3100,10 @@ SystemInfoDeprecated:
   description: |
     The legacy `/sys/info` resource, deprecated in PDF section 2.4.
 
-    Its former response shape is not documented anywhere in the PDF. Modelled as a loose object
-    rather than a guess. Use `/sys` instead.
+    Section 2.4 lists it among the deprecated APIs and the PDF does not document its former response
+    shape anywhere. Modelled as a loose object rather than a guess. Use `/sys` instead.
   additionalProperties: true
+  x-pdf-section: "2.4"
 ```
 
 - [ ] **Step 2: Create `paths/sys.yaml`**
@@ -3114,6 +3127,8 @@ SystemInfoDeprecated:
           application/json:
             schema:
               $ref: "../schemas/sys.yaml#/SystemInfo"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 
 /sys/services:
   get:
@@ -3123,7 +3138,8 @@ SystemInfoDeprecated:
       Returns the service names the device announces, and the URIs it serves along with whether each
       allows GET and POST.
 
-      This is the authoritative way to discover which resources a particular unit implements.
+      This is the authoritative way to discover which resources a particular unit implements: PDF
+      Table 27 lists every `/sys` URI but only the top-level URI of each other resource.
     tags:
       - System
     responses:
@@ -3133,6 +3149,8 @@ SystemInfoDeprecated:
           application/json:
             schema:
               $ref: "../schemas/sys.yaml#/Services"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 
 /sys/name:
   get:
@@ -3148,6 +3166,8 @@ SystemInfoDeprecated:
           application/json:
             schema:
               $ref: "../schemas/sys.yaml#/SystemName"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
   post:
     operationId: setSystemName
     summary: Set system name
@@ -3162,18 +3182,22 @@ SystemInfoDeprecated:
             $ref: "../schemas/sys.yaml#/SystemName"
     responses:
       "200":
-        description: Name set.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
               $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 
 /sys/command:
   post:
     operationId: postSystemCommand
     summary: Issue a system command
     description: |
-      Issues a command to the system command handler. Only `reboot` is supported.
+      Issues a command to the system command handler. Only `reboot` is currently supported.
 
       POST only; there is no GET.
     tags:
@@ -3186,11 +3210,15 @@ SystemInfoDeprecated:
             $ref: "../schemas/sys.yaml#/SystemCommandUpdate"
     responses:
       "200":
-        description: Command accepted.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
               $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 
 /sys/mode:
   get:
@@ -3206,12 +3234,15 @@ SystemInfoDeprecated:
           application/json:
             schema:
               $ref: "../schemas/sys.yaml#/SystemMode"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
   post:
     operationId: setSystemMode
     summary: Set system operating mode
     description: |
-      **POSTing `{"mode": 0}` resets the device into WiFi provisioning mode**, losing its network
-      configuration. Set mode 1 to return to normal operation.
+      **POSTing `{"mode": 0}` resets the device into WiFi provisioning mode.** PDF Table 30 states
+      this reset but not its effect on the stored network configuration; losing it is the usual
+      consequence, not a documented one. Set mode 1 to return to normal operation.
     tags:
       - System
     requestBody:
@@ -3222,11 +3253,15 @@ SystemInfoDeprecated:
             $ref: "../schemas/sys.yaml#/SystemMode"
     responses:
       "200":
-        description: Mode set.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
               $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 
 /sys/network:
   get:
@@ -3236,7 +3271,8 @@ SystemInfoDeprecated:
       Returns the WiFi configuration: SSID, BSSID, channel, security mode, IP configuration and
       signal strength.
 
-      Read-only. API versions before 112 also returned the WiFi passphrase; that was removed.
+      Read-only. API versions before 112 also returned the WiFi passphrase; Table 31 says that was
+      discontinued in later versions.
     tags:
       - System
     responses:
@@ -3246,6 +3282,8 @@ SystemInfoDeprecated:
           application/json:
             schema:
               $ref: "../schemas/sys.yaml#/NetworkConfig"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 
 /sys/info:
   get:
@@ -3254,7 +3292,8 @@ SystemInfoDeprecated:
     description: |
       Deprecated in PDF section 2.4 and replaced by `/sys`.
 
-      Its former response shape is not documented. Modelled as a loose object rather than a guess.
+      Its former response shape is not documented anywhere in the PDF. Modelled as a loose object
+      rather than a guess.
     deprecated: true
     tags:
       - System
@@ -3265,6 +3304,8 @@ SystemInfoDeprecated:
           application/json:
             schema:
               $ref: "../schemas/sys.yaml#/SystemInfoDeprecated"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 ```
 
 - [ ] **Step 3: Wire the new paths into the root document**
@@ -3301,12 +3342,11 @@ Expected: `36`
 - [ ] **Step 6: Commit**
 
 ```bash
-git add docs/openapi/schemas/sys.yaml docs/openapi/paths/sys.yaml docs/openapi/radiotherm.yaml
+git add docs/openapi/schemas/sys.yaml docs/openapi/paths/sys.yaml docs/openapi/radiotherm.yaml docs/openapi/dist/radiotherm.bundled.yaml
 git commit -m "feat(spec): add system resources including deprecated /sys/info"
 ```
 
 ---
-
 ## Task 12: Cloud resources
 
 **Files:**
