@@ -119,7 +119,7 @@ HvacSettingsCt80:
 
 HvacSettings:
   description: |
-    HVAC configuration, in whichever shape the hardware uses.
+    HVAC configuration, in whichever shape the hardware uses. PDF Tables 24 and 25.
 
     A CT-30-based unit always includes `hvac_code`; a CT80 always includes `heat_stages`,
     `cool_stages` and `aux_stages`. The two shapes are distinguished by their required

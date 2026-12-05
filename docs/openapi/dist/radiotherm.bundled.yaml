@@ -2147,7 +2147,7 @@ components:
       x-pdf-section: 2.2.8 / Table 9
     SimpleMode:
       type: object
-      description: Switches the thermostat between its standard and simplified interfaces.
+      description: Switches the thermostat between its standard and simplified interfaces. PDF Table 10.
       properties:
         simple_mode:
           type: integer
@@ -2197,7 +2197,7 @@ components:
     TempSwing:
       type: object
       description: |
-        Temperature swing, in degrees Fahrenheit.
+        Temperature swing, in degrees Fahrenheit. PDF Table 12.
       properties:
         tswing:
           type: number
@@ -2210,7 +2210,7 @@ components:
       x-pdf-section: 2.2.11 / Table 12
     NightLight:
       type: object
-      description: Display backlight intensity.
+      description: Display backlight intensity. PDF Table 13.
       properties:
         intensity:
           type: integer
@@ -2242,7 +2242,7 @@ components:
       x-pdf-section: 2.2.13 / Table 14
     StageDelay:
       type: object
-      description: Delay between HVAC stages.
+      description: Delay between HVAC stages. PDF Table 15.
       properties:
         stage_delay:
           type: integer
@@ -2254,7 +2254,7 @@ components:
       x-pdf-section: 2.2.14 / Table 15
     FanCirculationTime:
       type: object
-      description: How long the fan runs per circulation cycle.
+      description: How long the fan runs per circulation cycle. PDF Table 16.
       properties:
         fan_ctime:
           type: integer
@@ -2281,7 +2281,7 @@ components:
       x-pdf-section: 2.2.16 / Table 17
     HumidifierSetpoint:
       type: object
-      description: Humidifier target relative humidity.
+      description: Humidifier target relative humidity. PDF Table 18.
       properties:
         thumidity:
           type: number
@@ -2293,7 +2293,7 @@ components:
       x-pdf-section: 2.2.17 / Table 18
     Humidifier:
       type: object
-      description: How the humidifier runs.
+      description: How the humidifier runs. PDF Table 19.
       properties:
         humidifier_mode:
           type: integer
@@ -2350,7 +2350,7 @@ components:
       x-pdf-section: 2.2.20 / Table 21
     TimeFormat:
       type: object
-      description: Clock display format.
+      description: Clock display format. PDF Table 22.
       properties:
         format:
           type: integer
@@ -2516,7 +2516,7 @@ components:
       x-pdf-section: 2.2.23 / Table 25
     HvacSettings:
       description: |
-        HVAC configuration, in whichever shape the hardware uses.
+        HVAC configuration, in whichever shape the hardware uses. PDF Tables 24 and 25.
 
         A CT-30-based unit always includes `hvac_code`; a CT80 always includes `heat_stages`,
         `cool_stages` and `aux_stages`. The two shapes are distinguished by their required

@@ -382,7 +382,7 @@ ThermostatLockUpdate:
 
 SimpleMode:
   type: object
-  description: Switches the thermostat between its standard and simplified interfaces.
+  description: Switches the thermostat between its standard and simplified interfaces. PDF Table 10.
   properties:
     simple_mode:
       type: integer
@@ -434,7 +434,7 @@ SaveEnergy:
 TempSwing:
   type: object
   description: |
-    Temperature swing, in degrees Fahrenheit.
+    Temperature swing, in degrees Fahrenheit. PDF Table 12.
   properties:
     tswing:
       type: number
@@ -448,7 +448,7 @@ TempSwing:
 
 NightLight:
   type: object
-  description: Display backlight intensity.
+  description: Display backlight intensity. PDF Table 13.
   properties:
     intensity:
       type: integer
@@ -482,7 +482,7 @@ TempDifferential:
 
 StageDelay:
   type: object
-  description: Delay between HVAC stages.
+  description: Delay between HVAC stages. PDF Table 15.
   properties:
     stage_delay:
       type: integer
@@ -495,7 +495,7 @@ StageDelay:
 
 FanCirculationTime:
   type: object
-  description: How long the fan runs per circulation cycle.
+  description: How long the fan runs per circulation cycle. PDF Table 16.
   properties:
     fan_ctime:
       type: integer
@@ -524,7 +524,7 @@ HumidityState:
 
 HumidifierSetpoint:
   type: object
-  description: Humidifier target relative humidity.
+  description: Humidifier target relative humidity. PDF Table 18.
   properties:
     thumidity:
       type: number
@@ -537,7 +537,7 @@ HumidifierSetpoint:
 
 Humidifier:
   type: object
-  description: How the humidifier runs.
+  description: How the humidifier runs. PDF Table 19.
   properties:
     humidifier_mode:
       type: integer
@@ -597,7 +597,7 @@ ExtDehumidifier:
 
 TimeFormat:
   type: object
-  description: Clock display format.
+  description: Clock display format. PDF Table 22.
   properties:
     format:
       type: integer
