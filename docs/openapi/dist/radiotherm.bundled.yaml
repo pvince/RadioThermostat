@@ -1380,7 +1380,8 @@ paths:
       operationId: getCloudConfig
       summary: Get cloud reporting configuration
       description: |
-        Returns the interval, target URL, enabled flag and authentication key.
+        Returns the interval, target URL, status, enabled flag, authentication key and last response
+        status code.
 
         The `authkey` returned here is the sole secret behind the cloud protocol's encryption, and
         this endpoint has no authentication.
@@ -2794,9 +2795,10 @@ components:
 
         **Provenance:** the PDF names `/cloud` in `/sys/services`'s `httpd_handlers` and deprecates
         `/cloud/url` and `/cloud/authkey` in section 2.4, but never tabulates the composite resource's
-        fields. The field list below comes from a captured real device, recorded in
-        `references/radiothermostat_cloud/README.md`. Marked `x-source: radiothermostat-cloud-capture`
-        and `x-verification: confirmed`.
+        fields. The field list below comes from a captured CT-50 running firmware V1.94, recorded in
+        `references/radiothermostat_cloud/README.md`. That is one device and one observation, not the
+        CT80 this specification otherwise targets. Marked
+        `x-source: radiothermostat-cloud-capture` and `x-verification: confirmed`.
 
         Redirecting a device to a local server is done by POSTing `url`, for example
         `{"url": "http://192.168.0.10:8080"}`. Restore the original with
@@ -2804,6 +2806,9 @@ components:
 
         **`authkey` is visible to any unauthenticated caller of this endpoint.** It is the sole secret
         from which the cloud protocol derives its encryption and MAC keys, and it is only 32 bits.
+
+        No property is `required`: the capture is a single observation and the source does not say
+        whether a device with reporting disabled omits `url` or `authkey`.
       properties:
         interval:
           type: integer
@@ -2812,8 +2817,10 @@ components:
             - 300
         url:
           type: string
-          format: uri
-          description: The URL the thermostat POSTs its state to.
+          description: |
+            The URL the thermostat POSTs its state to. Not declared as `format: uri` — no source says
+            the device validates the scheme, and a client that enforced it would reject a bare
+            `host:port` value the device might accept.
           examples:
             - http://ws.radiothermostat.com/services.svc/StatIn
         status:
@@ -2822,9 +2829,11 @@ components:
             Cloud subsystem status as reported by the device. The capture shows 1; the source does not
             define the value's meaning.
         enabled:
-          allOf:
-            - $ref: '#/components/schemas/EnabledFlag'
-          description: 1 when cloud reporting is enabled.
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: 1 when cloud reporting is enabled, 0 when disabled.
         authkey:
           type: string
           description: |
@@ -2834,7 +2843,9 @@ components:
             - '11223344'
         status_code:
           type: integer
-          description: HTTP status code from the last cloud POST attempt. The capture shows 200.
+          description: |
+            HTTP status code from the last cloud POST attempt. The capture shows 200; the source does
+            not define the field, so the name is the only evidence for what it reports.
           examples:
             - 200
       x-source: radiothermostat-cloud-capture
@@ -2845,22 +2856,21 @@ components:
       description: |
         Partial update of the cloud reporting configuration.
 
-        The captured workflow posts `url` and `enabled`; `interval` appears in the GET response but is
-        not shown being written. Whether `authkey` is writable here is unconfirmed — the PDF deprecates
-        the dedicated endpoint for it. Marked `x-source: radiothermostat-cloud-capture` and
-        `x-verification: partial`.
+        The captured workflow posts only `url` and `enabled` — `{"url": "http://192.168.0.10:8080"}`,
+        `{"enabled": 0}` and `{"enabled": 1}`. `interval` appears in the GET response but no source
+        shows it being written locally, so it is deliberately absent here. Whether `authkey` is writable
+        through this endpoint is also unconfirmed; the PDF deprecates the dedicated endpoint for it.
+        Marked `x-source: radiothermostat-cloud-capture` and `x-verification: partial`.
       properties:
-        interval:
-          type: integer
-          description: Seconds between cloud POSTs.
         url:
           type: string
-          format: uri
           description: The URL the thermostat POSTs its state to.
         enabled:
-          allOf:
-            - $ref: '#/components/schemas/EnabledFlag'
-          description: Enable or disable cloud reporting.
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: 1 enables cloud reporting, 0 disables it.
       x-source: radiothermostat-cloud-capture
       x-verification: partial
     CloudUrl:
@@ -2869,12 +2879,12 @@ components:
       description: |
         The cloud target URL, as its own resource. **Deprecated** in PDF section 2.4.
 
-        Use the composite `/cloud` resource instead; the PDF's `httpd_handlers` example shows the live
-        device implements that.
+        Section 2.4 documents only the deprecation, not the resource's fields — the `url` shape here is
+        inferred from the composite `/cloud` response. Use `/cloud` instead; the PDF's `httpd_handlers`
+        example shows the device implements that.
       properties:
         url:
           type: string
-          format: uri
           description: The URL the thermostat POSTs its state to.
       required:
         - url
@@ -2885,7 +2895,9 @@ components:
       description: |
         The provisioned authentication key, as its own resource. **Deprecated** in PDF section 2.4.
 
-        Use the composite `/cloud` resource instead. Treat any value here as a secret.
+        Section 2.4 documents only the deprecation, not the resource's fields — the `authkey` shape here
+        is inferred from the composite `/cloud` response. Use `/cloud` instead. Treat any value here as
+        a secret.
       properties:
         authkey:
           type: string

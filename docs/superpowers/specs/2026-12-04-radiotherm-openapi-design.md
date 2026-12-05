@@ -297,7 +297,9 @@ Placement is deliberate and not blanket:
   integer state fields of `TstatState` (`tmode`, `fmode`, `tstate`, `fstate`, `ttarget`, `hold`,
   `override`), and the `HvacSettings` stage counts.
 - **No:** `time`, `program_mode`, arrays, and every `Sys`/`Cloud` field. The PDF gives no sentinel
-  for these, and claiming one would assert behavior the document does not state.
+  for these, and claiming one would assert behavior the document does not state. This is why
+  `CloudConfigState.enabled` and `CloudConfigUpdate.enabled` declare `integer` + `enum [0, 1]`
+  directly instead of reusing the `EnabledFlag` primitive, which carries `x-sentinel: -1`.
 
 ## 8. Device-model gating
 

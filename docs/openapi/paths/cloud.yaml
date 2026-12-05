@@ -3,7 +3,8 @@
     operationId: getCloudConfig
     summary: Get cloud reporting configuration
     description: |
-      Returns the interval, target URL, enabled flag and authentication key.
+      Returns the interval, target URL, status, enabled flag, authentication key and last response
+      status code.
 
       The `authkey` returned here is the sole secret behind the cloud protocol's encryption, and
       this endpoint has no authentication.
