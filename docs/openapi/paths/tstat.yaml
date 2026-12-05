@@ -911,11 +911,15 @@
       Reports the installed HVAC configuration.
 
       The response shape differs by hardware: CT-30-based units return `hvac_code`, while CT80
-      Revision B returns explicit stage counts.
+      returns explicit stage counts.
 
-      Read-only.
+      Read-only. Available on all supported hardware, but the shape differs by model.
     tags:
       - Thermostat
+    x-device-models:
+      - CT30
+      - CT80RevA
+      - CT80RevB
     responses:
       "200":
         description: HVAC configuration in whichever shape the hardware uses.
