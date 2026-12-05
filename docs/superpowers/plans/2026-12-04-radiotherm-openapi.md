@@ -130,7 +130,7 @@ audits that all 31 are present.
 - Create: `redocly.yaml`
 - Create: `docs/openapi/dist/.gitkeep`
 
-- [ ] **Step 1: Verify Node and npm are available**
+- [x] **Step 1: Verify Node and npm are available**
 
 Run: `node --version; npm --version`
 Expected: Node `v22.x` or newer, npm `10.x` or newer.
@@ -138,7 +138,7 @@ Expected: Node `v22.x` or newer, npm `10.x` or newer.
 If `node --version` errors with `Could not parse project manifest`, a BOM-polluted `package.json`
 already exists — delete it and redo Step 2 with the `[IO.File]::WriteAllText` form.
 
-- [ ] **Step 2: Create `package.json`**
+- [x] **Step 2: Create `package.json`**
 
 ```json
 {
@@ -163,7 +163,7 @@ already exists — delete it and redo Step 2 with the `[IO.File]::WriteAllText` 
 
 `preview` uses `build-docs`, not `preview-docs` — the latter was removed in Redocly CLI 2.x.
 
-- [ ] **Step 3: Create `redocly.yaml`**
+- [x] **Step 3: Create `redocly.yaml`**
 
 ```yaml
 extends:
@@ -194,7 +194,7 @@ Note: `operation-4xx-response` is **left enabled**. Its pattern is `^4[0-9Xx]{2}
 that documents a `404` satisfies it. Every operation in this spec documents a `404`, so the rule
 passes and still catches any operation where the 404 was forgotten.
 
-- [ ] **Step 4: Install Redocly CLI**
+- [x] **Step 4: Install Redocly CLI**
 
 Run: `npm install --no-audit --no-fund`
 Expected: `added N packages`.
@@ -202,7 +202,7 @@ Expected: `added N packages`.
 Run: `npx redocly --version`
 Expected: `2.87.0` or newer.
 
-- [ ] **Step 5: Create the dist placeholder**
+- [x] **Step 5: Create the dist placeholder**
 
 ```powershell
 New-Item -ItemType Directory -Force -Path "docs/openapi/dist" | Out-Null
@@ -213,12 +213,12 @@ New-Item -ItemType Directory -Force -Path "docs/openapi/dist" | Out-Null
 )
 ```
 
-- [ ] **Step 6: Initialise git, if not already a repository**
+- [x] **Step 6: Initialise git, if not already a repository**
 
 Run: `git rev-parse --show-toplevel`
 If it prints `fatal: not a git repository`, run `git init`.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add package.json package-lock.json redocly.yaml docs/openapi/dist/.gitkeep
@@ -236,7 +236,7 @@ git commit -m "build: add Redocly CLI scaffold for the OpenAPI spec"
 No lint in this task — the root document does not exist until Task 3, so Redocly has no entry
 point. That is expected.
 
-- [ ] **Step 1: Create `schemas/responses.yaml`**
+- [x] **Step 1: Create `schemas/responses.yaml`**
 
 ```yaml
 Success:
@@ -338,7 +338,7 @@ NotFound:
           value: '<html><head><meta http-equiv="refresh" content="0;url=/"></head></html>'
 ```
 
-- [ ] **Step 2: Create `schemas/primitives.yaml`**
+- [x] **Step 2: Create `schemas/primitives.yaml`**
 
 ```yaml
 Temperature:
@@ -460,7 +460,7 @@ HttpdHandlers:
     items: false
 ```
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs/openapi/schemas/responses.yaml docs/openapi/schemas/primitives.yaml
@@ -474,7 +474,7 @@ git commit -m "feat(spec): add shared responses and primitive types"
 **Files:**
 - Create: `docs/openapi/radiotherm.yaml`
 
-- [ ] **Step 1: Create `docs/openapi/radiotherm.yaml`**
+- [x] **Step 1: Create `docs/openapi/radiotherm.yaml`**
 
 The `info.description` is load-bearing: it is where a rendered doc or an AI reader learns the
 device's behavioural contract. Do not shorten it.
@@ -577,7 +577,7 @@ security: []
 paths: {}
 ```
 
-- [ ] **Step 2: Run lint**
+- [x] **Step 2: Run lint**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉` and exit code 0.
@@ -585,12 +585,12 @@ Expected: `Woohoo! Your API description is valid. 🎉` and exit code 0.
 A `No paths defined` message is acceptable at this point — `paths: {}` is replaced in Task 4. Any
 other error means the root document is malformed.
 
-- [ ] **Step 3: Verify the exit code explicitly**
+- [x] **Step 3: Verify the exit code explicitly**
 
 Run: `npm run lint; echo "exit=$?"`
 Expected: `exit=0`
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add docs/openapi/radiotherm.yaml
@@ -610,7 +610,7 @@ git commit -m "feat(spec): add root document with info, servers, tags and scope 
 This is the most important resource in the document. `TstatState` and `TstatUpdate` are the two
 schemas every client depends on.
 
-- [ ] **Step 1: Add `ProgramMode` to `schemas/primitives.yaml`**
+- [x] **Step 1: Add `ProgramMode` to `schemas/primitives.yaml`**
 
 Append to `primitives.yaml`:
 
@@ -629,7 +629,7 @@ ProgramMode:
   x-sentinel: -1
 ```
 
-- [ ] **Step 2: Create `schemas/tstat.yaml`**
+- [x] **Step 2: Create `schemas/tstat.yaml`**
 
 ```yaml
 TstatState:
@@ -827,7 +827,7 @@ TstatUpdate:
   x-pdf-section: "2.2.2 / Table 2"
 ```
 
-- [ ] **Step 3: Create `paths/tstat.yaml` with only `/tstat`**
+- [x] **Step 3: Create `paths/tstat.yaml` with only `/tstat`**
 
 ```yaml
 /tstat:
@@ -885,7 +885,7 @@ TstatUpdate:
         $ref: "../schemas/responses.yaml#/NotFound"
 ```
 
-- [ ] **Step 4: Wire `/tstat` into the root document**
+- [x] **Step 4: Wire `/tstat` into the root document**
 
 Replace `paths: {}` in `docs/openapi/radiotherm.yaml` with:
 
@@ -898,19 +898,19 @@ paths:
 Note the pointer escaping: inside a `$ref` fragment, `/` in a path key becomes `~1`. Writing
 `#/tstat` would look for a key named `tstat` and fail with `Can't resolve $ref`.
 
-- [ ] **Step 5: Run lint**
+- [x] **Step 5: Run lint**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 
 If you see `Can't resolve $ref` naming `#/tstat`, the `~1` escaping is wrong.
 
-- [ ] **Step 6: Verify the path count**
+- [x] **Step 6: Verify the path count**
 
 Run: `npm run bundle > $null 2>&1; (Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `1`
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add docs/openapi/schemas/primitives.yaml docs/openapi/schemas/tstat.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml
@@ -928,7 +928,7 @@ git commit -m "feat(spec): add /tstat composite state and update schemas"
 
 Covers Tables 1, 4, 5, 6, 7, 8.
 
-- [ ] **Step 1: Append these schemas to `schemas/tstat.yaml`**
+- [x] **Step 1: Append these schemas to `schemas/tstat.yaml`**
 
 ```yaml
 ApiVersion:
@@ -1073,7 +1073,7 @@ RemoteTempUpdate:
   x-pdf-section: "2.2.7 / Table 8"
 ```
 
-- [ ] **Step 2: Append these operations to `paths/tstat.yaml`**
+- [x] **Step 2: Append these operations to `paths/tstat.yaml`**
 
 ```yaml
 /tstat/version:
@@ -1219,7 +1219,7 @@ RemoteTempUpdate:
               $ref: "../schemas/responses.yaml#/PostResult"
 ```
 
-- [ ] **Step 3: Wire the new paths into the root document**
+- [x] **Step 3: Wire the new paths into the root document**
 
 Add to the `paths:` block in `radiotherm.yaml`, after the `/tstat` entry:
 
@@ -1238,17 +1238,17 @@ Add to the `paths:` block in `radiotherm.yaml`, after the `/tstat` entry:
     $ref: "./paths/tstat.yaml#/~1tstat~1remote_temp"
 ```
 
-- [ ] **Step 4: Run lint**
+- [x] **Step 4: Run lint**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 
-- [ ] **Step 5: Verify the path count**
+- [x] **Step 5: Verify the path count**
 
 Run: `npm run bundle > $null 2>&1; (Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `7`
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add docs/openapi/schemas/tstat.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml
@@ -1267,7 +1267,7 @@ git commit -m "feat(spec): add tstat identity, LED, messaging area and remote te
 Covers Tables 9, 10, 11, 12, 13, 14. Per PDF Table 32 all six features are absent on CT-30-based
 hardware and on CT80 Revision A.
 
-- [ ] **Step 1: Append these schemas to `schemas/tstat.yaml`**
+- [x] **Step 1: Append these schemas to `schemas/tstat.yaml`**
 
 ```yaml
 ThermostatLock:
@@ -1413,7 +1413,7 @@ TempDifferential:
   x-pdf-section: "2.2.13 / Table 14"
 ```
 
-- [ ] **Step 2: Append these operations to `paths/tstat.yaml`**
+- [x] **Step 2: Append these operations to `paths/tstat.yaml`**
 
 ```yaml
 /tstat/lock:
@@ -1657,7 +1657,7 @@ TempDifferential:
               $ref: "../schemas/responses.yaml#/PostResult"
 ```
 
-- [ ] **Step 3: Wire the new paths into the root document**
+- [x] **Step 3: Wire the new paths into the root document**
 
 Add to the `paths:` block in `radiotherm.yaml`:
 
@@ -1678,17 +1678,17 @@ Add to the `paths:` block in `radiotherm.yaml`:
     $ref: "./paths/tstat.yaml#/~1tstat~1cool"
 ```
 
-- [ ] **Step 4: Run lint**
+- [x] **Step 4: Run lint**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 
-- [ ] **Step 5: Verify the path count**
+- [x] **Step 5: Verify the path count**
 
 Run: `npm run bundle > $null 2>&1; (Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `14`
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add docs/openapi/schemas/tstat.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml
@@ -1712,7 +1712,7 @@ Table 23 defines three baffle modes but only 0 and 1 are writable — 2 is set b
 write schema therefore has a narrower enum than the read schema, which is why this task introduces
 a State/Update pair rather than the single shared schema the other resources use.
 
-- [ ] **Step 1: Append these schemas to `schemas/tstat.yaml`**
+- [x] **Step 1: Append these schemas to `schemas/tstat.yaml`**
 
 ```yaml
 StageDelay:
@@ -1883,7 +1883,7 @@ AirBaffleState:
   x-pdf-section: "2.2.22 / Table 23"
 ```
 
-- [ ] **Step 2: Append these operations to `paths/tstat.yaml`**
+- [x] **Step 2: Append these operations to `paths/tstat.yaml`**
 
 ```yaml
 /tstat/stage_delay:
@@ -2179,7 +2179,7 @@ AirBaffleState:
               $ref: "../schemas/responses.yaml#/PostResult"
 ```
 
-- [ ] **Step 3: Wire the new paths into the root document**
+- [x] **Step 3: Wire the new paths into the root document**
 
 Add to the `paths:` block in `radiotherm.yaml`:
 
@@ -2204,12 +2204,12 @@ Add to the `paths:` block in `radiotherm.yaml`:
     $ref: "./paths/tstat.yaml#/~1tstat~1air_baffle"
 ```
 
-- [ ] **Step 4: Run lint**
+- [x] **Step 4: Run lint**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 
-- [ ] **Step 5: Confirm every gated operation states its model support in prose**
+- [x] **Step 5: Confirm every gated operation states its model support in prose**
 
 `x-device-models` is machine-readable, but a human reading the rendered docs never sees it. Every
 operation carrying that extension must also say so in its `description`. For the ten operations in
@@ -2236,12 +2236,12 @@ python -c "import yaml;b=yaml.safe_load(open('docs/openapi/dist/radiotherm.bundl
 
 Expected: `31 0` — 31 gated operations across the whole file so far, none missing the sentence.
 
-- [ ] **Step 6: Verify the path count**
+- [x] **Step 6: Verify the path count**
 
 Run: `(Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `23`
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add docs/openapi/schemas/tstat.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml
@@ -2259,7 +2259,7 @@ git commit -m "feat(spec): add timing, humidity and air baffle resources"
 
 Covers Tables 24 and 25. This is the only `oneOf` over two object shapes in the document.
 
-- [ ] **Step 1: Create `schemas/hvac.yaml`**
+- [x] **Step 1: Create `schemas/hvac.yaml`**
 
 ```yaml
 HvacSettingsCt30:
@@ -2397,7 +2397,7 @@ HvacSettings:
   x-pdf-section: "2.2.23 / Tables 24-25"
 ```
 
-- [ ] **Step 2: Append the `/tstat/hvac_settings` operation to `paths/tstat.yaml`**
+- [x] **Step 2: Append the `/tstat/hvac_settings` operation to `paths/tstat.yaml`**
 
 ```yaml
 /tstat/hvac_settings:
@@ -2424,7 +2424,7 @@ HvacSettings:
         $ref: "../schemas/responses.yaml#/NotFound"
 ```
 
-- [ ] **Step 3: Wire the path into the root document**
+- [x] **Step 3: Wire the path into the root document**
 
 Add to the `paths:` block in `radiotherm.yaml`:
 
@@ -2433,7 +2433,7 @@ Add to the `paths:` block in `radiotherm.yaml`:
     $ref: "./paths/tstat.yaml#/~1tstat~1hvac_settings"
 ```
 
-- [ ] **Step 4: Run lint**
+- [x] **Step 4: Run lint**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
@@ -2441,12 +2441,12 @@ Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 If Redocly reports `no-illogical-composition-keywords` against `HvacSettings`, confirm
 `description` sits **above** `oneOf` in that schema, not as a sibling of the `$ref`s inside it.
 
-- [ ] **Step 5: Verify the path count**
+- [x] **Step 5: Verify the path count**
 
 Run: `npm run bundle > $null 2>&1; (Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `24`
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add docs/openapi/schemas/hvac.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml docs/openapi/dist/radiotherm.bundled.yaml
@@ -2471,7 +2471,7 @@ Covers Table 3. The body is an object keyed by day number, each value a flat arr
 **Day keys must be quoted.** `"0":` is a JSON Schema string key; `0:` is a YAML integer key and will
 fail validation.
 
-- [ ] **Step 1: Create `schemas/program.yaml`**
+- [x] **Step 1: Create `schemas/program.yaml`**
 
 ```yaml
 DaySchedule:
@@ -2566,7 +2566,7 @@ WeekProgram:
   x-pdf-section: "2.2.3 / Table 3"
 ```
 
-- [ ] **Step 2: Create `paths/program.yaml`**
+- [x] **Step 2: Create `paths/program.yaml`**
 
 ```yaml
 /tstat/program/{mode}:
@@ -2672,7 +2672,7 @@ WeekProgram:
         $ref: "../schemas/responses.yaml#/NotFound"
 ```
 
-- [ ] **Step 3: Wire both paths into the root document**
+- [x] **Step 3: Wire both paths into the root document**
 
 Add to the `paths:` block in `radiotherm.yaml`:
 
@@ -2686,12 +2686,12 @@ Add to the `paths:` block in `radiotherm.yaml`:
 The `{` and `}` are literal in a `$ref` fragment; no escaping is required. This has been verified
 against Redocly 2.87.0.
 
-- [ ] **Step 4: Run lint**
+- [x] **Step 4: Run lint**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 
-- [ ] **Step 5: Verify the enum parameters resolved**
+- [x] **Step 5: Verify the enum parameters resolved**
 
 Run:
 
@@ -2704,12 +2704,12 @@ Expected: `26`, then `['fri', 'mon', 'sat', 'sun', 'thu', 'tue', 'wed']`, then `
 ? the day keys are **strings**, not integers. The bundler hoists `ModeName` and `DayName` into
 `components/schemas`, so checking the parameter's `schema.enum` directly fails; read the component.
 
-- [ ] **Step 6: Verify the path count**
+- [x] **Step 6: Verify the path count**
 
 Run: `(Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `26`
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add docs/openapi/schemas/program.yaml docs/openapi/paths/program.yaml docs/openapi/radiotherm.yaml docs/openapi/dist/radiotherm.bundled.yaml
@@ -2728,7 +2728,7 @@ git commit -m "feat(spec): add schedule program endpoints"
 the `radiotherm` wrapper. Each carries `x-source`, `x-verification`, and a description saying so,
 so a reader can weigh the claim.
 
-- [ ] **Step 1: Append these schemas to `schemas/tstat.yaml`**
+- [x] **Step 1: Append these schemas to `schemas/tstat.yaml`**
 
 ```yaml
 TtempState:
@@ -2800,7 +2800,7 @@ PowerState:
   x-verification: unconfirmed
 ```
 
-- [ ] **Step 2: Append these operations to `paths/tstat.yaml`**
+- [x] **Step 2: Append these operations to `paths/tstat.yaml`**
 
 ```yaml
 /tstat/ttemp:
@@ -2878,7 +2878,7 @@ PowerState:
     x-verification: unconfirmed
 ```
 
-- [ ] **Step 3: Wire the new paths into the root document**
+- [x] **Step 3: Wire the new paths into the root document**
 
 Add to the `paths:` block in `radiotherm.yaml`:
 
@@ -2891,23 +2891,23 @@ Add to the `paths:` block in `radiotherm.yaml`:
     $ref: "./paths/tstat.yaml#/~1tstat~1power"
 ```
 
-- [ ] **Step 4: Run lint**
+- [x] **Step 4: Run lint**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 
-- [ ] **Step 5: Verify the provenance extensions survived bundling**
+- [x] **Step 5: Verify the provenance extensions survived bundling**
 
 Run: `npm run bundle > $null 2>&1; (Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern "^\s+x-verification: unconfirmed").Count`
 Expected: `6` — three schemas and three operations. The pattern is anchored to a YAML key so the
 phrase's appearance in `info.description` prose is not counted.
 
-- [ ] **Step 6: Verify the path count**
+- [x] **Step 6: Verify the path count**
 
 Run: `(Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `29`
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add docs/openapi/schemas/tstat.yaml docs/openapi/paths/tstat.yaml docs/openapi/radiotherm.yaml docs/openapi/dist/radiotherm.bundled.yaml
@@ -2925,7 +2925,7 @@ git commit -m "feat(spec): add wrapper-attested ttemp, datalog and power resourc
 
 Covers Tables 26–31, plus the deprecated `/sys/info`.
 
-- [ ] **Step 1: Create `schemas/sys.yaml`**
+- [x] **Step 1: Create `schemas/sys.yaml`**
 
 ```yaml
 SystemInfo:
@@ -3106,7 +3106,7 @@ SystemInfoDeprecated:
   x-pdf-section: "2.4"
 ```
 
-- [ ] **Step 2: Create `paths/sys.yaml`**
+- [x] **Step 2: Create `paths/sys.yaml`**
 
 ```yaml
 /sys:
@@ -3308,7 +3308,7 @@ SystemInfoDeprecated:
         $ref: "../schemas/responses.yaml#/NotFound"
 ```
 
-- [ ] **Step 3: Wire the new paths into the root document**
+- [x] **Step 3: Wire the new paths into the root document**
 
 Add to the `paths:` block in `radiotherm.yaml`:
 
@@ -3329,17 +3329,17 @@ Add to the `paths:` block in `radiotherm.yaml`:
     $ref: "./paths/sys.yaml#/~1sys~1info"
 ```
 
-- [ ] **Step 4: Run lint**
+- [x] **Step 4: Run lint**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 
-- [ ] **Step 5: Verify the path count**
+- [x] **Step 5: Verify the path count**
 
 Run: `npm run bundle > $null 2>&1; (Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `36`
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add docs/openapi/schemas/sys.yaml docs/openapi/paths/sys.yaml docs/openapi/radiotherm.yaml docs/openapi/dist/radiotherm.bundled.yaml
@@ -3359,7 +3359,7 @@ Covers the composite `/cloud` resource plus the deprecated `/cloud/url` and `/cl
 This is the part that matters if the goal is redirecting a device away from the dead vendor
 service.
 
-- [ ] **Step 1: Create `schemas/cloud.yaml`**
+- [x] **Step 1: Create `schemas/cloud.yaml`**
 
 ```yaml
 CloudConfigState:
@@ -3484,7 +3484,7 @@ CloudAuthkey:
   x-pdf-section: "2.4"
 ```
 
-- [ ] **Step 2: Create `paths/cloud.yaml`**
+- [x] **Step 2: Create `paths/cloud.yaml`**
 
 ```yaml
 /cloud:
@@ -3623,7 +3623,7 @@ CloudAuthkey:
         $ref: "../schemas/responses.yaml#/NotFound"
 ```
 
-- [ ] **Step 3: Wire the new paths into the root document**
+- [x] **Step 3: Wire the new paths into the root document**
 
 Add to the `paths:` block in `radiotherm.yaml`:
 
@@ -3636,17 +3636,17 @@ Add to the `paths:` block in `radiotherm.yaml`:
     $ref: "./paths/cloud.yaml#/~1cloud~1authkey"
 ```
 
-- [ ] **Step 4: Run lint**
+- [x] **Step 4: Run lint**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 
-- [ ] **Step 5: Verify the path count reaches 39**
+- [x] **Step 5: Verify the path count reaches 39**
 
 Run: `npm run bundle > $null 2>&1; (Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `39`
 
-- [ ] **Step 6: Verify the deprecated flags**
+- [x] **Step 6: Verify the deprecated flags**
 
 Run: `(Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern "deprecated: true").Count`
 Expected: `9`. The nine are: `/cloud/url` GET, `/cloud/url` POST, `/cloud/authkey` GET,
@@ -3655,7 +3655,7 @@ Expected: `9`. The nine are: `/cloud/url` GET, `/cloud/url` POST, `/cloud/authke
 
 If the count is lower, a `deprecated` flag was dropped when a block was pasted.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add docs/openapi/schemas/cloud.yaml docs/openapi/paths/cloud.yaml docs/openapi/radiotherm.yaml docs/openapi/dist/radiotherm.bundled.yaml
@@ -3669,7 +3669,7 @@ git commit -m "feat(spec): add cloud resources including deprecated url and auth
 - Create: `docs/openapi/README.md`
 - Modify: `AGENTS.md` (the Build and test section)
 
-- [ ] **Step 1: Create `docs/openapi/README.md`**
+- [x] **Step 1: Create `docs/openapi/README.md`**
 
 ```markdown
 # Radio Thermostat OpenAPI specification
@@ -3679,40 +3679,68 @@ An OpenAPI 3.1.0 description of the thermostat's local REST API, transcribed fro
 and cross-checked against the [radiotherm](https://github.com/mhrivnak/radiotherm) wrapper.
 
 This describes the **local** API — plain HTTP with no authentication. It does not describe the
-encrypted cloud push protocol.
+encrypted cloud push protocol. See
+[`.github/skills/radiotherm-cloud-protocol/SKILL.md`](../../.github/skills/radiotherm-cloud-protocol/SKILL.md)
+for that.
+
+For the project's wider context and working style, see [`AGENTS.md`](../../AGENTS.md).
 
 ## Layout
 
 - `radiotherm.yaml` — the entry point. Open this one.
-- `paths/` — operation objects, grouped by subsystem.
-- `schemas/` — request and response bodies.
+- `paths/` — operation objects, grouped by subsystem (`tstat`, `program`, `sys`, `cloud`).
+- `schemas/` — request and response bodies, plus the shared `primitives.yaml` and `responses.yaml`.
 - `dist/radiotherm.bundled.yaml` — generated single file. Do not edit by hand.
+- `dist/radiotherm.html` — generated by `preview`. Not committed; rebuild it when you want it.
 
 ## Commands
 
-Run from the repository root, after `npm install`.
+Run from the repository root, after `npm install`. Requires Node 20.19 or later.
 
 | Command | Does |
 |---|---|
 | `npm run lint` | Validates the spec. Zero errors is the acceptance bar. |
 | `npm run bundle` | Regenerates `dist/radiotherm.bundled.yaml`. Run after any change. |
-| `npm run preview` | Serves a live-reloading HTML rendering. |
+| `npm run preview` | Writes a rendered `dist/radiotherm.html`. Static file — no server, no live reload. |
+
+`lint` and `bundle` are the two that matter; `preview` is for reading the docs by hand.
+`dist/radiotherm.bundled.yaml` is committed because it is the reviewable artifact;
+`dist/radiotherm.html` is a build output and is gitignored.
 
 ## Conventions
 
-- **Units and the `-1` sentinel live only in `schemas/primitives.yaml`.** Change them there.
+- **The canonical primitives live in `schemas/primitives.yaml`** — `Temperature` (Fahrenheit, 0.5°
+  resolution, `x-sentinel: -1`), `Tmode`, `Fmode`, `EnabledFlag`, `TimeOfDay`, `ProgramMode`,
+  `ModeName`, `DayName`, `HttpdHandlers`. Change a unit or a sentinel there and every `$ref` follows.
+- **A field that cannot `$ref` a primitive repeats `x-sentinel: -1` itself.** Eleven sites do: the
+  `HvacSettings` stage counts and the `TstatState` integer state fields, plus the `multipleOf` on
+  `SaveEnergy.delta`, `Tswing` and `TempDifferential`. Grep for `x-sentinel` before assuming the
+  primitive is the only place.
 - **`paths/*.yaml` never contain an inline `schema` holding a `type:`.** They `$ref` into `schemas/`.
-- **`x-` extensions always have a matching `description`.** A renderer that ignores extensions must
-  still tell the reader the same thing.
-- **Provenance is recorded.** `x-source` and `x-verification` mark anything not taken from the PDF.
+- **`x-` extensions carry prose in the `description`.** A renderer that ignores extensions must still
+  tell the reader the same thing. The six in use are `x-sentinel`, `x-implies-tmode`,
+  `x-device-models`, `x-source`, `x-verification` and `x-pdf-section`; the last pins each schema or
+  operation to the PDF table it came from, which is what makes the spec auditable against the
+  source document.
+- **Provenance is recorded.** `x-source` and `x-verification` mark anything not taken from the PDF:
+  `radiotherm-wrapper` for the resources only the Python wrapper attests, and
+  `radiothermostat-cloud-capture` for the `/cloud` fields, which come from a captured CT-50 rather
+  than the PDF.
+- **Deprecated operations carry `deprecated: true`.** Five are marked: `/sys/info`, `/cloud/url`
+  (GET and POST) and `/cloud/authkey` (GET and POST).
 
 ## Why some lint rules are disabled
 
-See the comments in `redocly.yaml`. The short version: the device's URI space is `snake_case` and
-singular, and it has no 4xx JSON contract or licensing to declare.
+See the comments in [`redocly.yaml`](../../redocly.yaml). Four are off: `paths-kebab-case` and
+`path-segment-plural`, because the device's URI space is `snake_case` and singular; and
+`tags-alphabetical`, because tag order is meaningful; and `info-license`, because the vendor PDF
+carries no licence to declare.
+
+`operation-4xx-response` is deliberately **on**. Every one of the 62 operations documents a `404`,
+which is the only status the PDF names anywhere.
 ```
 
-- [ ] **Step 2: Replace the Build and test section of `AGENTS.md`**
+- [x] **Step 2: Replace the Build and test section of `AGENTS.md`**
 
 Replace this block:
 
@@ -3735,12 +3763,13 @@ validated by Redocly CLI, pinned in `package.json`. Run from the repository root
 |---|---|
 | `npm run lint` | Validates `docs/openapi/radiotherm.yaml`. Must report zero errors. |
 | `npm run bundle` | Regenerates `docs/openapi/dist/radiotherm.bundled.yaml`. |
-| `npm run preview` | Serves a live HTML rendering of the spec. |
+| `npm run preview` | Writes a rendered `docs/openapi/dist/radiotherm.html`. Static file, not a server. |
 
-The bundled output is committed, so it must be regenerated whenever the spec changes.
+The bundled output is committed, so it must be regenerated whenever the spec changes. See
+[docs/openapi/README.md](docs/openapi/README.md) for the specification's own conventions.
 ```
 
-- [ ] **Step 3: Verify the README's commands work as written**
+- [x] **Step 3: Verify the README's commands work as written**
 
 Run: `npm run lint`
 Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
@@ -3748,7 +3777,7 @@ Expected: `Woohoo! Your API description is valid. 🎉`, exit 0.
 Run: `npm run bundle`
 Expected: `📦 Created a bundle for radiotherm.yaml at docs/openapi/dist/radiotherm.bundled.yaml`
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add docs/openapi/README.md AGENTS.md
@@ -3756,7 +3785,6 @@ git commit -m "docs: document the OpenAPI spec and its commands"
 ```
 
 ---
-
 ## Task 14: Final audit against the PDF
 
 **Files:**
