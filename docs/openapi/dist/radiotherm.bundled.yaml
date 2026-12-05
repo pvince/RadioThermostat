@@ -1012,6 +1012,100 @@ paths:
                 $ref: '#/components/schemas/HvacSettings'
         '404':
           $ref: '#/components/responses/NotFound'
+  /tstat/program/{mode}:
+    get:
+      operationId: getWeekProgram
+      summary: Get a whole-week program
+      description: |
+        Returns the complete weekly program for one mode, every day keyed 0 (Monday) through
+        6 (Sunday).
+
+        The cloud protocol returns this same shape in response to a `program` cloud request.
+      tags:
+        - Thermostat
+      parameters:
+        - name: mode
+          in: path
+          required: true
+          description: Program family.
+          schema:
+            $ref: '#/components/schemas/ModeName'
+      responses:
+        '200':
+          description: The weekly program.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeekProgram'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tstat/program/{mode}/{day}:
+    get:
+      operationId: getDayProgram
+      summary: Get a single-day program
+      description: Returns the program for one day, keyed by that day's number.
+      tags:
+        - Thermostat
+      parameters:
+        - name: mode
+          in: path
+          required: true
+          description: Program family.
+          schema:
+            $ref: '#/components/schemas/ModeName'
+        - name: day
+          in: path
+          required: true
+          description: Day of the week, Monday through Sunday.
+          schema:
+            $ref: '#/components/schemas/DayName'
+      responses:
+        '200':
+          description: The day's program.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayProgram'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setDayProgram
+      summary: Replace a single-day program
+      description: |
+        Replaces one day's schedule. The key in the body must equal the day in the URI — posting
+        `{"1": [...]}` to `/tstat/program/cool/tue` is correct because `tue` is day 1.
+
+        The whole day is replaced, not merged. Supply every setting the day should have.
+      tags:
+        - Thermostat
+      parameters:
+        - name: mode
+          in: path
+          required: true
+          description: Program family.
+          schema:
+            $ref: '#/components/schemas/ModeName'
+        - name: day
+          in: path
+          required: true
+          description: Day of the week, Monday through Sunday.
+          schema:
+            $ref: '#/components/schemas/DayName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayProgram'
+      responses:
+        '200':
+          description: Day replaced.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   schemas:
     Temperature:
@@ -1928,6 +2022,93 @@ components:
         - $ref: '#/components/schemas/HvacSettingsCt30'
         - $ref: '#/components/schemas/HvacSettingsCt80'
       x-pdf-section: 2.2.23 / Tables 24-25
+    ModeName:
+      type: string
+      enum:
+        - heat
+        - cool
+      description: Program family. Only `heat` and `cool` exist.
+    DaySchedule:
+      type: array
+      description: |
+        One day's program: a flat sequence of alternating `minute` and `setpoint` values, in order.
+
+        For example `[390, 62.5, 1200, 61]` means "62.5 °F at 06:30, then 61 °F at 20:00". The array
+        therefore always has an even number of elements.
+
+        CT-30-based hardware stores 4 settings per day (8 array elements); CT80 Revision A and B store
+        7 (14 array elements). The ceiling of 16 leaves headroom for future growth without rejecting
+        any current device.
+      minItems: 2
+      maxItems: 16
+      items:
+        type: number
+    WeekProgram:
+      type: object
+      description: |
+        A full week's program for one mode, with every day 0 (Monday) through 6 (Sunday) present.
+
+        Served by `GET /tstat/program/heat` and `GET /tstat/program/cool`. Read-only.
+      properties:
+        '0':
+          $ref: '#/components/schemas/DaySchedule'
+        '1':
+          $ref: '#/components/schemas/DaySchedule'
+        '2':
+          $ref: '#/components/schemas/DaySchedule'
+        '3':
+          $ref: '#/components/schemas/DaySchedule'
+        '4':
+          $ref: '#/components/schemas/DaySchedule'
+        '5':
+          $ref: '#/components/schemas/DaySchedule'
+        '6':
+          $ref: '#/components/schemas/DaySchedule'
+      required:
+        - '0'
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+      x-pdf-section: 2.2.3 / Table 3
+    DayName:
+      type: string
+      enum:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+        - sat
+        - sun
+      description: Three-letter day abbreviation, as used in the URI.
+    DayProgram:
+      type: object
+      minProperties: 1
+      maxProperties: 1
+      description: |
+        A single day's program, keyed by day number. PDF Table 3.
+
+        The key must equal the day in the URI: `GET /tstat/program/cool/tue` (day 1) returns
+        `{"1": [...]}`, and `POST`ing a key that does not match the URI day is rejected or ignored.
+      properties:
+        '0':
+          $ref: '#/components/schemas/DaySchedule'
+        '1':
+          $ref: '#/components/schemas/DaySchedule'
+        '2':
+          $ref: '#/components/schemas/DaySchedule'
+        '3':
+          $ref: '#/components/schemas/DaySchedule'
+        '4':
+          $ref: '#/components/schemas/DaySchedule'
+        '5':
+          $ref: '#/components/schemas/DaySchedule'
+        '6':
+          $ref: '#/components/schemas/DaySchedule'
+      x-pdf-section: 2.2.3 / Table 3
   responses:
     NotFound:
       description: |

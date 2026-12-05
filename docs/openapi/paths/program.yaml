@@ -1,0 +1,95 @@
+/tstat/program/{mode}:
+  get:
+    operationId: getWeekProgram
+    summary: Get a whole-week program
+    description: |
+      Returns the complete weekly program for one mode, every day keyed 0 (Monday) through
+      6 (Sunday).
+
+      The cloud protocol returns this same shape in response to a `program` cloud request.
+    tags:
+      - Thermostat
+    parameters:
+      - name: mode
+        in: path
+        required: true
+        description: Program family.
+        schema:
+          $ref: "../schemas/primitives.yaml#/ModeName"
+    responses:
+      "200":
+        description: The weekly program.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/program.yaml#/WeekProgram"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/tstat/program/{mode}/{day}:
+  get:
+    operationId: getDayProgram
+    summary: Get a single-day program
+    description: Returns the program for one day, keyed by that day's number.
+    tags:
+      - Thermostat
+    parameters:
+      - name: mode
+        in: path
+        required: true
+        description: Program family.
+        schema:
+          $ref: "../schemas/primitives.yaml#/ModeName"
+      - name: day
+        in: path
+        required: true
+        description: Day of the week, Monday through Sunday.
+        schema:
+          $ref: "../schemas/primitives.yaml#/DayName"
+    responses:
+      "200":
+        description: The day's program.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/program.yaml#/DayProgram"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setDayProgram
+    summary: Replace a single-day program
+    description: |
+      Replaces one day's schedule. The key in the body must equal the day in the URI — posting
+      `{"1": [...]}` to `/tstat/program/cool/tue` is correct because `tue` is day 1.
+
+      The whole day is replaced, not merged. Supply every setting the day should have.
+    tags:
+      - Thermostat
+    parameters:
+      - name: mode
+        in: path
+        required: true
+        description: Program family.
+        schema:
+          $ref: "../schemas/primitives.yaml#/ModeName"
+      - name: day
+        in: path
+        required: true
+        description: Day of the week, Monday through Sunday.
+        schema:
+          $ref: "../schemas/primitives.yaml#/DayName"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/program.yaml#/DayProgram"
+    responses:
+      "200":
+        description: Day replaced.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"

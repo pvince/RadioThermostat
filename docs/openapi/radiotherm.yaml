@@ -162,3 +162,7 @@ paths:
     $ref: "./paths/tstat.yaml#/~1tstat~1air_baffle"
   /tstat/hvac_settings:
     $ref: "./paths/tstat.yaml#/~1tstat~1hvac_settings"
+  /tstat/program/{mode}:
+    $ref: "./paths/program.yaml#/~1tstat~1program~1{mode}"
+  /tstat/program/{mode}/{day}:
+    $ref: "./paths/program.yaml#/~1tstat~1program~1{mode}~1{day}"
