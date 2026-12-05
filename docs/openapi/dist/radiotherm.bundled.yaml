@@ -1375,6 +1375,137 @@ paths:
                 $ref: '#/components/schemas/SystemInfoDeprecated'
         '404':
           $ref: '#/components/responses/NotFound'
+  /cloud:
+    get:
+      operationId: getCloudConfig
+      summary: Get cloud reporting configuration
+      description: |
+        Returns the interval, target URL, enabled flag and authentication key.
+
+        The `authkey` returned here is the sole secret behind the cloud protocol's encryption, and
+        this endpoint has no authentication.
+      tags:
+        - Cloud
+      responses:
+        '200':
+          description: Current cloud configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CloudConfigState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: updateCloudConfig
+      summary: Update cloud reporting configuration
+      description: |
+        Changes where and how often the thermostat reports.
+
+        - Redirect to a local server: `{"url": "http://192.168.0.10:8080"}`
+        - Pause reporting: `{"enabled": 0}`
+        - Resume reporting: `{"enabled": 1}`
+        - Restore the vendor target: `{"url": "http://ws.radiothermostat.com/services.svc/StatIn"}`
+      tags:
+        - Cloud
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloudConfigUpdate'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /cloud/url:
+    get:
+      operationId: getCloudUrl
+      summary: Get cloud target URL
+      description: Deprecated. Use `GET /cloud` instead.
+      deprecated: true
+      tags:
+        - Cloud
+      responses:
+        '200':
+          description: The cloud target URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CloudUrl'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setCloudUrl
+      summary: Set cloud target URL
+      description: Deprecated. Use `POST /cloud` instead.
+      deprecated: true
+      tags:
+        - Cloud
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloudUrl'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /cloud/authkey:
+    get:
+      operationId: getCloudAuthkey
+      summary: Get cloud authentication key
+      description: Deprecated. Use `GET /cloud` instead.
+      deprecated: true
+      tags:
+        - Cloud
+      responses:
+        '200':
+          description: The authentication key. Treat it as a secret.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CloudAuthkey'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: setCloudAuthkey
+      summary: Set cloud authentication key
+      description: Deprecated. Use `POST /cloud` instead.
+      deprecated: true
+      tags:
+        - Cloud
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloudAuthkey'
+      responses:
+        '200':
+          description: |
+            The request was processed. Inspect the body: it is either `{"success": n}` or
+            `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   schemas:
     Temperature:
@@ -2655,6 +2786,112 @@ components:
         Section 2.4 lists it among the deprecated APIs and the PDF does not document its former response
         shape anywhere. Modelled as a loose object rather than a guess. Use `/sys` instead.
       additionalProperties: true
+      x-pdf-section: '2.4'
+    CloudConfigState:
+      type: object
+      description: |
+        Current cloud reporting configuration.
+
+        **Provenance:** the PDF names `/cloud` in `/sys/services`'s `httpd_handlers` and deprecates
+        `/cloud/url` and `/cloud/authkey` in section 2.4, but never tabulates the composite resource's
+        fields. The field list below comes from a captured real device, recorded in
+        `references/radiothermostat_cloud/README.md`. Marked `x-source: radiothermostat-cloud-capture`
+        and `x-verification: confirmed`.
+
+        Redirecting a device to a local server is done by POSTing `url`, for example
+        `{"url": "http://192.168.0.10:8080"}`. Restore the original with
+        `{"url": "http://ws.radiothermostat.com/services.svc/StatIn"}`.
+
+        **`authkey` is visible to any unauthenticated caller of this endpoint.** It is the sole secret
+        from which the cloud protocol derives its encryption and MAC keys, and it is only 32 bits.
+      properties:
+        interval:
+          type: integer
+          description: Seconds between cloud POSTs. The capture shows 300.
+          examples:
+            - 300
+        url:
+          type: string
+          format: uri
+          description: The URL the thermostat POSTs its state to.
+          examples:
+            - http://ws.radiothermostat.com/services.svc/StatIn
+        status:
+          type: integer
+          description: |
+            Cloud subsystem status as reported by the device. The capture shows 1; the source does not
+            define the value's meaning.
+        enabled:
+          allOf:
+            - $ref: '#/components/schemas/EnabledFlag'
+          description: 1 when cloud reporting is enabled.
+        authkey:
+          type: string
+          description: |
+            Provisioned authentication key. Nominally 8 characters, but the vendor server only ever
+            issued hex strings, so the effective secret is 32 bits. Do not expose this in logs.
+          examples:
+            - '11223344'
+        status_code:
+          type: integer
+          description: HTTP status code from the last cloud POST attempt. The capture shows 200.
+          examples:
+            - 200
+      x-source: radiothermostat-cloud-capture
+      x-verification: confirmed
+    CloudConfigUpdate:
+      type: object
+      minProperties: 1
+      description: |
+        Partial update of the cloud reporting configuration.
+
+        The captured workflow posts `url` and `enabled`; `interval` appears in the GET response but is
+        not shown being written. Whether `authkey` is writable here is unconfirmed — the PDF deprecates
+        the dedicated endpoint for it. Marked `x-source: radiothermostat-cloud-capture` and
+        `x-verification: partial`.
+      properties:
+        interval:
+          type: integer
+          description: Seconds between cloud POSTs.
+        url:
+          type: string
+          format: uri
+          description: The URL the thermostat POSTs its state to.
+        enabled:
+          allOf:
+            - $ref: '#/components/schemas/EnabledFlag'
+          description: Enable or disable cloud reporting.
+      x-source: radiothermostat-cloud-capture
+      x-verification: partial
+    CloudUrl:
+      type: object
+      deprecated: true
+      description: |
+        The cloud target URL, as its own resource. **Deprecated** in PDF section 2.4.
+
+        Use the composite `/cloud` resource instead; the PDF's `httpd_handlers` example shows the live
+        device implements that.
+      properties:
+        url:
+          type: string
+          format: uri
+          description: The URL the thermostat POSTs its state to.
+      required:
+        - url
+      x-pdf-section: '2.4'
+    CloudAuthkey:
+      type: object
+      deprecated: true
+      description: |
+        The provisioned authentication key, as its own resource. **Deprecated** in PDF section 2.4.
+
+        Use the composite `/cloud` resource instead. Treat any value here as a secret.
+      properties:
+        authkey:
+          type: string
+          description: Provisioned authentication key.
+      required:
+        - authkey
       x-pdf-section: '2.4'
   responses:
     NotFound:

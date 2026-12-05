@@ -1,0 +1,109 @@
+CloudConfigState:
+  type: object
+  description: |
+    Current cloud reporting configuration.
+
+    **Provenance:** the PDF names `/cloud` in `/sys/services`'s `httpd_handlers` and deprecates
+    `/cloud/url` and `/cloud/authkey` in section 2.4, but never tabulates the composite resource's
+    fields. The field list below comes from a captured real device, recorded in
+    `references/radiothermostat_cloud/README.md`. Marked `x-source: radiothermostat-cloud-capture`
+    and `x-verification: confirmed`.
+
+    Redirecting a device to a local server is done by POSTing `url`, for example
+    `{"url": "http://192.168.0.10:8080"}`. Restore the original with
+    `{"url": "http://ws.radiothermostat.com/services.svc/StatIn"}`.
+
+    **`authkey` is visible to any unauthenticated caller of this endpoint.** It is the sole secret
+    from which the cloud protocol derives its encryption and MAC keys, and it is only 32 bits.
+  properties:
+    interval:
+      type: integer
+      description: Seconds between cloud POSTs. The capture shows 300.
+      examples:
+        - 300
+    url:
+      type: string
+      format: uri
+      description: The URL the thermostat POSTs its state to.
+      examples:
+        - http://ws.radiothermostat.com/services.svc/StatIn
+    status:
+      type: integer
+      description: |
+        Cloud subsystem status as reported by the device. The capture shows 1; the source does not
+        define the value's meaning.
+    enabled:
+      allOf:
+        - $ref: "./primitives.yaml#/EnabledFlag"
+      description: 1 when cloud reporting is enabled.
+    authkey:
+      type: string
+      description: |
+        Provisioned authentication key. Nominally 8 characters, but the vendor server only ever
+        issued hex strings, so the effective secret is 32 bits. Do not expose this in logs.
+      examples:
+        - "11223344"
+    status_code:
+      type: integer
+      description: HTTP status code from the last cloud POST attempt. The capture shows 200.
+      examples:
+        - 200
+  x-source: radiothermostat-cloud-capture
+  x-verification: confirmed
+
+CloudConfigUpdate:
+  type: object
+  minProperties: 1
+  description: |
+    Partial update of the cloud reporting configuration.
+
+    The captured workflow posts `url` and `enabled`; `interval` appears in the GET response but is
+    not shown being written. Whether `authkey` is writable here is unconfirmed — the PDF deprecates
+    the dedicated endpoint for it. Marked `x-source: radiothermostat-cloud-capture` and
+    `x-verification: partial`.
+  properties:
+    interval:
+      type: integer
+      description: Seconds between cloud POSTs.
+    url:
+      type: string
+      format: uri
+      description: The URL the thermostat POSTs its state to.
+    enabled:
+      allOf:
+        - $ref: "./primitives.yaml#/EnabledFlag"
+      description: Enable or disable cloud reporting.
+  x-source: radiothermostat-cloud-capture
+  x-verification: partial
+
+CloudUrl:
+  type: object
+  deprecated: true
+  description: |
+    The cloud target URL, as its own resource. **Deprecated** in PDF section 2.4.
+
+    Use the composite `/cloud` resource instead; the PDF's `httpd_handlers` example shows the live
+    device implements that.
+  properties:
+    url:
+      type: string
+      format: uri
+      description: The URL the thermostat POSTs its state to.
+  required:
+    - url
+  x-pdf-section: "2.4"
+
+CloudAuthkey:
+  type: object
+  deprecated: true
+  description: |
+    The provisioned authentication key, as its own resource. **Deprecated** in PDF section 2.4.
+
+    Use the composite `/cloud` resource instead. Treat any value here as a secret.
+  properties:
+    authkey:
+      type: string
+      description: Provisioned authentication key.
+  required:
+    - authkey
+  x-pdf-section: "2.4"

@@ -1,0 +1,133 @@
+/cloud:
+  get:
+    operationId: getCloudConfig
+    summary: Get cloud reporting configuration
+    description: |
+      Returns the interval, target URL, enabled flag and authentication key.
+
+      The `authkey` returned here is the sole secret behind the cloud protocol's encryption, and
+      this endpoint has no authentication.
+    tags:
+      - Cloud
+    responses:
+      "200":
+        description: Current cloud configuration.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/cloud.yaml#/CloudConfigState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: updateCloudConfig
+    summary: Update cloud reporting configuration
+    description: |
+      Changes where and how often the thermostat reports.
+
+      - Redirect to a local server: `{"url": "http://192.168.0.10:8080"}`
+      - Pause reporting: `{"enabled": 0}`
+      - Resume reporting: `{"enabled": 1}`
+      - Restore the vendor target: `{"url": "http://ws.radiothermostat.com/services.svc/StatIn"}`
+    tags:
+      - Cloud
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/cloud.yaml#/CloudConfigUpdate"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/cloud/url:
+  get:
+    operationId: getCloudUrl
+    summary: Get cloud target URL
+    description: Deprecated. Use `GET /cloud` instead.
+    deprecated: true
+    tags:
+      - Cloud
+    responses:
+      "200":
+        description: The cloud target URL.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/cloud.yaml#/CloudUrl"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setCloudUrl
+    summary: Set cloud target URL
+    description: Deprecated. Use `POST /cloud` instead.
+    deprecated: true
+    tags:
+      - Cloud
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/cloud.yaml#/CloudUrl"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+
+/cloud/authkey:
+  get:
+    operationId: getCloudAuthkey
+    summary: Get cloud authentication key
+    description: Deprecated. Use `GET /cloud` instead.
+    deprecated: true
+    tags:
+      - Cloud
+    responses:
+      "200":
+        description: The authentication key. Treat it as a secret.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/cloud.yaml#/CloudAuthkey"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
+  post:
+    operationId: setCloudAuthkey
+    summary: Set cloud authentication key
+    description: Deprecated. Use `POST /cloud` instead.
+    deprecated: true
+    tags:
+      - Cloud
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/cloud.yaml#/CloudAuthkey"
+    responses:
+      "200":
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"

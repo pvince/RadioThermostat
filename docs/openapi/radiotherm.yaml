@@ -187,3 +187,9 @@ paths:
     $ref: "./paths/sys.yaml#/~1sys~1network"
   /sys/info:
     $ref: "./paths/sys.yaml#/~1sys~1info"
+  /cloud:
+    $ref: "./paths/cloud.yaml#/~1cloud"
+  /cloud/url:
+    $ref: "./paths/cloud.yaml#/~1cloud~1url"
+  /cloud/authkey:
+    $ref: "./paths/cloud.yaml#/~1cloud~1authkey"
