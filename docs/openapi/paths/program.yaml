@@ -6,7 +6,8 @@
       Returns the complete weekly program for one mode, every day keyed 0 (Monday) through
       6 (Sunday).
 
-      The cloud protocol returns this same shape in response to a `program` cloud request.
+      PDF §2.2.3.2 describes this as returning "all the attributes corresponding to the days of
+      the week, from 0 to 6".
     tags:
       - Thermostat
     parameters:
@@ -59,10 +60,13 @@
     operationId: setDayProgram
     summary: Replace a single-day program
     description: |
-      Replaces one day's schedule. The key in the body must equal the day in the URI — posting
-      `{"1": [...]}` to `/tstat/program/cool/tue` is correct because `tue` is day 1.
+      Replaces one day's schedule. PDF §2.5.8 posts `{"1": [...]}` to
+      `/tstat/program/cool/tue` and notes that "the index and the day specified (Tuesday) in the
+      URL must match" — `tue` is day 1, so the key is 1.
 
-      The whole day is replaced, not merged. Supply every setting the day should have.
+      The PDF does not describe what the device does with a mismatched key, nor whether a POST
+      replaces or merges an existing day's settings. Send the full day's settings and keep the key
+      consistent with the URI.
     tags:
       - Thermostat
     parameters:

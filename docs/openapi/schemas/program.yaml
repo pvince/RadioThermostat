@@ -3,16 +3,23 @@ DaySchedule:
   description: |
     One day's program: a flat sequence of alternating `minute` and `setpoint` values, in order.
 
+    PDF Table 3 defines `a<i>` as an integer number of minutes from the start of the day and `b<i>`
+    as the setpoint at that time in degrees Fahrenheit. JSON Schema cannot constrain alternating
+    element types positionally, so `items` admits any number and the integer/floating distinction
+    lives only in this description.
+
     For example `[390, 62.5, 1200, 61]` means "62.5 °F at 06:30, then 61 °F at 20:00". The array
     therefore always has an even number of elements.
 
-    CT-30-based hardware stores 4 settings per day (8 array elements); CT80 Revision A and B store
-    7 (14 array elements). The ceiling of 16 leaves headroom for future growth without rejecting
-    any current device.
+    PDF Table 32 gives the number of settings per day: 4 on CT-30-based hardware (8 array
+    elements), 7 on CT80 Revision A and B (14 array elements). There is deliberately no `maxItems`
+    — PDF §1.2 requires clients to "ignore any additional indices in the array that they are not
+    aware of", so a ceiling here would reject the forward-compatible responses the document
+    promises.
   minItems: 2
-  maxItems: 16
   items:
     type: number
+  x-pdf-section: "2.2.3 / Table 3, Table 32"
 
 DayProgram:
   type: object
@@ -21,8 +28,11 @@ DayProgram:
   description: |
     A single day's program, keyed by day number. PDF Table 3.
 
-    The key must equal the day in the URI: `GET /tstat/program/cool/tue` (day 1) returns
-    `{"1": [...]}`, and `POST`ing a key that does not match the URI day is rejected or ignored.
+    Table 3 defines the key as one of 0 through 6, representing mon through sun respectively.
+
+    The key must equal the day in the URI. PDF §2.5.8 posts `{"1": [...]}` to
+    `/tstat/program/cool/tue` and states: "the index and the day specified (Tuesday) in the URL
+    must match." The PDF does not say what the device does when they differ.
   properties:
     "0":
       $ref: "#/DaySchedule"
@@ -45,7 +55,9 @@ WeekProgram:
   description: |
     A full week's program for one mode, with every day 0 (Monday) through 6 (Sunday) present.
 
-    Served by `GET /tstat/program/heat` and `GET /tstat/program/cool`. Read-only.
+    Served by `GET /tstat/program/heat` and `GET /tstat/program/cool`, which PDF §2.2.3.2 describes
+    as returning "all the attributes corresponding to the days of the week, from 0 to 6". There is
+    no week-level POST; each day is written individually via `POST /tstat/program/{mode}/{day}`.
   properties:
     "0":
       $ref: "#/DaySchedule"
