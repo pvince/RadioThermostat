@@ -3367,8 +3367,12 @@ CloudConfigState:
   description: |
     Current cloud reporting configuration.
 
-    The PDF names a composite `/cloud` resource but does not tabulate its fields. The fields below
-    are those observed on a live CT80, which is stronger evidence than the PDF would have been.
+    **Provenance:** the PDF names `/cloud` in `/sys/services`'s `httpd_handlers` and deprecates
+    `/cloud/url` and `/cloud/authkey` in section 2.4, but never tabulates the composite resource's
+    fields. The field list below comes from a captured CT-50 running firmware V1.94, recorded in
+    `references/radiothermostat_cloud/README.md`. That is one device and one observation, not the
+    CT80 this specification otherwise targets. Marked
+    `x-source: radiothermostat-cloud-capture` and `x-verification: confirmed`.
 
     Redirecting a device to a local server is done by POSTing `url`, for example
     `{"url": "http://192.168.0.10:8080"}`. Restore the original with
@@ -3376,38 +3380,49 @@ CloudConfigState:
 
     **`authkey` is visible to any unauthenticated caller of this endpoint.** It is the sole secret
     from which the cloud protocol derives its encryption and MAC keys, and it is only 32 bits.
+
+    No property is `required`: the capture is a single observation and the source does not say
+    whether a device with reporting disabled omits `url` or `authkey`.
   properties:
     interval:
       type: integer
-      description: Seconds between cloud POSTs. Typically 300.
+      description: Seconds between cloud POSTs. The capture shows 300.
       examples:
         - 300
     url:
       type: string
-      format: uri
-      description: The URL the thermostat POSTs its state to.
+      description: |
+        The URL the thermostat POSTs its state to. Not declared as `format: uri` — no source says
+        the device validates the scheme, and a client that enforced it would reject a bare
+        `host:port` value the device might accept.
       examples:
         - http://ws.radiothermostat.com/services.svc/StatIn
     status:
       type: integer
-      description: Cloud subsystem status as reported by the device.
+      description: |
+        Cloud subsystem status as reported by the device. The capture shows 1; the source does not
+        define the value's meaning.
     enabled:
-      allOf:
-        - $ref: "./primitives.yaml#/EnabledFlag"
-      description: 1 when cloud reporting is enabled.
+      type: integer
+      enum:
+        - 0
+        - 1
+      description: 1 when cloud reporting is enabled, 0 when disabled.
     authkey:
       type: string
       description: |
-        Provisioned authentication key. Nominally 8 characters, but the server only ever issued hex
-        strings, so the effective secret is 32 bits. Do not expose this in logs.
+        Provisioned authentication key. Nominally 8 characters, but the vendor server only ever
+        issued hex strings, so the effective secret is 32 bits. Do not expose this in logs.
       examples:
         - "11223344"
     status_code:
       type: integer
-      description: HTTP status code from the last cloud POST attempt.
+      description: |
+        HTTP status code from the last cloud POST attempt. The capture shows 200; the source does
+        not define the field, so the name is the only evidence for what it reports.
       examples:
         - 200
-  x-source: live-device
+  x-source: radiothermostat-cloud-capture
   x-verification: confirmed
 
 CloudConfigUpdate:
@@ -3416,21 +3431,22 @@ CloudConfigUpdate:
   description: |
     Partial update of the cloud reporting configuration.
 
-    The observed device accepts `interval`, `url` and `enabled`. Whether `authkey` is writable through
-    this endpoint is unconfirmed; the PDF deprecates the dedicated endpoint for it.
+    The captured workflow posts only `url` and `enabled` — `{"url": "http://192.168.0.10:8080"}`,
+    `{"enabled": 0}` and `{"enabled": 1}`. `interval` appears in the GET response but no source
+    shows it being written locally, so it is deliberately absent here. Whether `authkey` is writable
+    through this endpoint is also unconfirmed; the PDF deprecates the dedicated endpoint for it.
+    Marked `x-source: radiothermostat-cloud-capture` and `x-verification: partial`.
   properties:
-    interval:
-      type: integer
-      description: Seconds between cloud POSTs.
     url:
       type: string
-      format: uri
       description: The URL the thermostat POSTs its state to.
     enabled:
-      allOf:
-        - $ref: "./primitives.yaml#/EnabledFlag"
-      description: Enable or disable cloud reporting.
-  x-source: live-device
+      type: integer
+      enum:
+        - 0
+        - 1
+      description: 1 enables cloud reporting, 0 disables it.
+  x-source: radiothermostat-cloud-capture
   x-verification: partial
 
 CloudUrl:
@@ -3439,14 +3455,16 @@ CloudUrl:
   description: |
     The cloud target URL, as its own resource. **Deprecated** in PDF section 2.4.
 
-    Use the composite `/cloud` resource instead; the live device implements that.
+    Section 2.4 documents only the deprecation, not the resource's fields — the `url` shape here is
+    inferred from the composite `/cloud` response. Use `/cloud` instead; the PDF's `httpd_handlers`
+    example shows the device implements that.
   properties:
     url:
       type: string
-      format: uri
       description: The URL the thermostat POSTs its state to.
   required:
     - url
+  x-pdf-section: "2.4"
 
 CloudAuthkey:
   type: object
@@ -3454,13 +3472,16 @@ CloudAuthkey:
   description: |
     The provisioned authentication key, as its own resource. **Deprecated** in PDF section 2.4.
 
-    Use the composite `/cloud` resource instead. Treat any value here as a secret.
+    Section 2.4 documents only the deprecation, not the resource's fields — the `authkey` shape here
+    is inferred from the composite `/cloud` response. Use `/cloud` instead. Treat any value here as
+    a secret.
   properties:
     authkey:
       type: string
       description: Provisioned authentication key.
   required:
     - authkey
+  x-pdf-section: "2.4"
 ```
 
 - [ ] **Step 2: Create `paths/cloud.yaml`**
@@ -3471,10 +3492,11 @@ CloudAuthkey:
     operationId: getCloudConfig
     summary: Get cloud reporting configuration
     description: |
-      Returns the interval, target URL, enabled flag and authentication key.
+      Returns the interval, target URL, status, enabled flag, authentication key and last response
+      status code.
 
-      The `authkey` returned here is the sole secret behind the cloud protocol's encryption. This
-      endpoint has no authentication.
+      The `authkey` returned here is the sole secret behind the cloud protocol's encryption, and
+      this endpoint has no authentication.
     tags:
       - Cloud
     responses:
@@ -3484,6 +3506,8 @@ CloudAuthkey:
           application/json:
             schema:
               $ref: "../schemas/cloud.yaml#/CloudConfigState"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
   post:
     operationId: updateCloudConfig
     summary: Update cloud reporting configuration
@@ -3504,11 +3528,15 @@ CloudAuthkey:
             $ref: "../schemas/cloud.yaml#/CloudConfigUpdate"
     responses:
       "200":
-        description: Configuration updated.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
               $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 
 /cloud/url:
   get:
@@ -3525,6 +3553,8 @@ CloudAuthkey:
           application/json:
             schema:
               $ref: "../schemas/cloud.yaml#/CloudUrl"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
   post:
     operationId: setCloudUrl
     summary: Set cloud target URL
@@ -3540,11 +3570,15 @@ CloudAuthkey:
             $ref: "../schemas/cloud.yaml#/CloudUrl"
     responses:
       "200":
-        description: URL set.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
               $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 
 /cloud/authkey:
   get:
@@ -3561,6 +3595,8 @@ CloudAuthkey:
           application/json:
             schema:
               $ref: "../schemas/cloud.yaml#/CloudAuthkey"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
   post:
     operationId: setCloudAuthkey
     summary: Set cloud authentication key
@@ -3576,11 +3612,15 @@ CloudAuthkey:
             $ref: "../schemas/cloud.yaml#/CloudAuthkey"
     responses:
       "200":
-        description: Key set.
+        description: |
+          The request was processed. Inspect the body: it is either `{"success": n}` or
+          `{"error": -1}`. The device signals a rejected POST in the body, not with a status code.
         content:
           application/json:
             schema:
               $ref: "../schemas/responses.yaml#/PostResult"
+      "404":
+        $ref: "../schemas/responses.yaml#/NotFound"
 ```
 
 - [ ] **Step 3: Wire the new paths into the root document**
@@ -3618,12 +3658,11 @@ If the count is lower, a `deprecated` flag was dropped when a block was pasted.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add docs/openapi/schemas/cloud.yaml docs/openapi/paths/cloud.yaml docs/openapi/radiotherm.yaml
+git add docs/openapi/schemas/cloud.yaml docs/openapi/paths/cloud.yaml docs/openapi/radiotherm.yaml docs/openapi/dist/radiotherm.bundled.yaml
 git commit -m "feat(spec): add cloud resources including deprecated url and authkey"
 ```
 
 ---
-
 ## Task 13: README and AGENTS.md
 
 **Files:**
@@ -3815,7 +3854,8 @@ git commit -m "chore(spec): final audit against the PDF table mapping"
 - [ ] All 31 schema-bearing PDF tables have a named schema (Task 14 Step 2).
 - [ ] Deprecated items carry `deprecated: true`: `/cloud/url` (both verbs), `/cloud/authkey` (both
       verbs), `/sys/info` (GET), `t_type_post` (property), and both `/cloud` schema types.
-- [ ] Every path exists in the PDF, or carries `x-source: radiotherm-wrapper`.
+- [ ] Every path exists in the PDF, or carries `x-source` naming the non-PDF source that attests it
+(`radiotherm-wrapper` for the wrapper-attested paths, `radiothermostat-cloud-capture` for `/cloud`).
 - [ ] `AGENTS.md` Build and test section lists the three real commands.
 - [ ] `docs/openapi/README.md` commands all work as written.
 
@@ -3835,4 +3875,6 @@ Record these in review so they are not "fixed" later:
    `snake_case` and singular. This is not laziness; any other choice produces a spec that does not
    describe the device.
 6. **`/cloud` is modelled from a live device**, not the PDF, which names the resource but never
-   tabulates it. This is flagged `x-source: live-device`.
+   tabulates it. This is flagged `x-source: radiothermostat-cloud-capture` with
+`x-verification: confirmed`, because the evidence is a third-party capture rather than an
+observation of a live device.
