@@ -168,3 +168,4 @@ SystemInfoDeprecated:
     Section 2.4 lists it among the deprecated APIs and the PDF does not document its former response
     shape anywhere. Modelled as a loose object rather than a guess. Use `/sys` instead.
   additionalProperties: true
+  x-pdf-section: "2.4"
