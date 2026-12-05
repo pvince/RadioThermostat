@@ -3793,12 +3793,12 @@ git commit -m "docs: document the OpenAPI spec and its commands"
 This is the task the design document calls out as making the spec auditable. Do it as a separate
 pass, reading the PDF, not the spec.
 
-- [ ] **Step 1: Bundle so you are auditing the real artifact**
+- [x] **Step 1: Bundle so you are auditing the real artifact**
 
 Run: `npm run bundle`
 Expected: `📦 Created a bundle for radiotherm.yaml at docs/openapi/dist/radiotherm.bundled.yaml`
 
-- [ ] **Step 2: Verify every mapped schema exists**
+- [x] **Step 2: Verify every mapped schema exists**
 
 ```powershell
 $b = Get-Content -Raw docs/openapi/dist/radiotherm.bundled.yaml
@@ -3820,12 +3820,12 @@ $b = Get-Content -Raw docs/openapi/dist/radiotherm.bundled.yaml
 
 Expected: no output. Any `MISSING:` line means a table or primitive was skipped.
 
-- [ ] **Step 3: Confirm all 39 paths are present**
+- [x] **Step 3: Confirm all 39 paths are present**
 
 Run: `(Select-String -Path docs/openapi/dist/radiotherm.bundled.yaml -Pattern '^  /').Count`
 Expected: `39`
 
-- [ ] **Step 4: Confirm no path file holds an inline typed schema**
+- [x] **Step 4: Confirm no path file holds an inline typed schema**
 
 ```powershell
 Select-String -Path docs/openapi/paths/*.yaml -Pattern '^\s+schema:\s*$' -Context 0,1 |
@@ -3835,7 +3835,7 @@ Select-String -Path docs/openapi/paths/*.yaml -Pattern '^\s+schema:\s*$' -Contex
 
 Expected: no output. Every `schema:` in a path file is followed by `$ref`.
 
-- [ ] **Step 5: Confirm each `x-` extension has a neighbouring description**
+- [x] **Step 5: Confirm each `x-` extension has a neighbouring description**
 
 Manually open one file per extension and read the surrounding block:
 
@@ -3849,7 +3849,7 @@ Manually open one file per extension and read the surrounding block:
 
 For each, confirm a `description` appears in the same block. Fix any that do not.
 
-- [ ] **Step 6: Confirm no numeric limit contradicts the PDF**
+- [x] **Step 6: Confirm no numeric limit contradicts the PDF**
 
 Read `schemas/tstat.yaml` and check these five against PDF Tables 12, 14, 15, 16, 20:
 
@@ -3861,7 +3861,7 @@ Read `schemas/tstat.yaml` and check these five against PDF Tables 12, 14, 15, 16
 | `FanCirculationTime` | `fan_ctime` | 1 – 9 |
 | `Dehumidifier` / `ExtDehumidifier` | `setpoint` | 20 – 90 |
 
-- [ ] **Step 7: Run the final lint and commit**
+- [x] **Step 7: Run the final lint and commit**
 
 Run: `npm run lint; echo "exit=$?"`
 Expected: valid, `exit=0`
