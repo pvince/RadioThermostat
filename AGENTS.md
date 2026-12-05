@@ -57,8 +57,17 @@ These come from the device and are not negotiable:
 
 ## Build and test
 
-This repository is currently **documentation-only** — there is no package, no test suite, and no
-build. Do not invent commands. When code is added, record the real commands here.
+There is no application code and no test suite. The OpenAPI specification in `docs/openapi/` is
+validated by Redocly CLI, pinned in `package.json`. Run from the repository root after `npm install`:
+
+| Command | Does |
+|---|---|
+| `npm run lint` | Validates `docs/openapi/radiotherm.yaml`. Must report zero errors. |
+| `npm run bundle` | Regenerates `docs/openapi/dist/radiotherm.bundled.yaml`. |
+| `npm run preview` | Writes a rendered `docs/openapi/dist/radiotherm.html`. Static file, not a server. |
+
+The bundled output is committed, so it must be regenerated whenever the spec changes. See
+[docs/openapi/README.md](docs/openapi/README.md) for the specification's own conventions.
 
 ## Working style
 

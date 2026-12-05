@@ -5,3 +5,6 @@ __pycache__/
 # Nested clone of the prior-art project; not vendored
 references/radiothermostat_cloud/
 .commitmsg
+
+# Rendered docs build artifact; regenerate with `npm run preview`
+docs/openapi/dist/radiotherm.html
