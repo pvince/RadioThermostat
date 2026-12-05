@@ -68,8 +68,8 @@ SystemName:
   description: |
     Descriptive name for the device. PDF Table 28.
 
-    The PDF gives only the worked example `{"name":"thermostat-2D-97-8F"}`; it does not state a
-    default or a format.
+    Section 2.5.11 gives the default: "thermostat-xy-za-bc", where xy-za-bc are the last six
+    hexadecimal digits of the MAC address.
   properties:
     name:
       type: string
@@ -100,8 +100,9 @@ SystemMode:
   description: |
     System operating mode. PDF Table 30.
 
-    POSTing `{"mode": 0}` resets the device into provisioning mode, which drops its network
-    configuration.
+    Table 30 states: "A POST with the value of mode as 0, resets the device back into provisioning
+    mode." The PDF does not say what provisioning mode does to the stored network configuration;
+    losing it is the usual consequence, not a documented one.
   properties:
     mode:
       type: integer
@@ -132,7 +133,9 @@ NetworkConfig:
       description: WLAN radio channel.
     security:
       type: integer
-      description: Security mode, as defined for `/sys/scan`. 1 = WEP, 3 = WPA, 4 = WPA2 Personal.
+      description: |
+        Security mode, as defined for `/sys/scan`. Table 31 gives no numeric mapping and `/sys/scan`
+        is not documented in this PDF, so the values are not enumerated here.
     ip:
       type: integer
       enum:
@@ -157,6 +160,8 @@ NetworkConfig:
     rssi:
       type: string
       description: Signal strength. Table 31 types this as a String, not an integer.
+  required:
+    - ssid
   x-pdf-section: "2.3.6 / Table 31"
 
 SystemInfoDeprecated:

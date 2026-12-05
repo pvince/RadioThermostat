@@ -129,8 +129,9 @@
     operationId: setSystemMode
     summary: Set system operating mode
     description: |
-      **POSTing `{"mode": 0}` resets the device into WiFi provisioning mode**, losing its network
-      configuration. Set mode 1 to return to normal operation.
+      **POSTing `{"mode": 0}` resets the device into WiFi provisioning mode.** PDF Table 30 states
+      this reset but not its effect on the stored network configuration; losing it is the usual
+      consequence, not a documented one. Set mode 1 to return to normal operation.
     tags:
       - System
     requestBody:
